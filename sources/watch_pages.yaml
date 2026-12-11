@@ -3373,6 +3373,27 @@
   group: academic
   state: CG
   url: 'https://coecm.nitrr.ac.in/'
+- id: cgit-raipur
+  name: CGIT Raipur (Chhattisgarh Institute of Technology, formerly GEC Raipur) – Notices
+  group: academic
+  state: CG
+  url: 'https://gecraipur.ac.in/'
+  note: College announcements (faculty / project / staff adverts) are posted on the homepage ticker
+- id: ihub-cg-cgit
+  name: i-Hub Chhattisgarh (Student Startup & Innovation Hub, CGIT Raipur)
+  group: academic
+  state: CG
+  url: 'https://ihubchhattisgarh.co.in/'
+- id: ihub-cg-cgit-internship
+  name: i-Hub Chhattisgarh – Internship
+  group: academic
+  state: CG
+  url: 'https://ihubchhattisgarh.co.in/internship.html'
+- id: ihub-cg-cgit-news
+  name: i-Hub Chhattisgarh – News & Media
+  group: academic
+  state: CG
+  url: 'https://ihubchhattisgarh.co.in/news_media.html'
 # ---- Corporate: Raipur / Naya Raipur IT companies (own dashboard tab) -----------------
 # Only fresher / junior tech roles alert (alert_only): not senior/lead/manager, and not a
 # MINIMUM of 3+ years ("1-3 years" still counts). Everything else stays on the Corporate tab.

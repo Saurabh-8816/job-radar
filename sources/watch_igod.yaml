@@ -381,8 +381,8 @@
   name: All India Institute of Medical Sciences (AIIMS), Rishikesh
   group: central
   state: IN
-  url: https://aiimsrishikesh.edu.in/a1_1/?page_id=2811
-  job_links: 1154
+  url: https://aiimsrishikesh.edu.in/a1_1/?page_id=2809
+  note: 'was page_id=2811, the Old Job archive; 2809 is New Job (project jobs are in aiims-rishikesh-project-jobs)'
 - id: all-india-institute-of-physical-medicine-and-rehabilitation-mumbai
   name: All India Institute of Physical Medicine and Rehabilitation, Mumbai
   group: central

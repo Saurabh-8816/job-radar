@@ -2937,3 +2937,323 @@
   url: 'https://infotech.goa.gov.in/api/post/type/slug/appointments'
   enabled: false   # Goa state company: posts need Goa residency + Konkani; Saurabh is CG domicile
   filter_jobs: false
+- id: aiims-rishikesh-project-jobs
+  name: AIIMS Rishikesh – New project jobs
+  group: central
+  state: UK
+  url: 'https://aiimsrishikesh.edu.in/a1_1/?page_id=6279'
+- id: iit-palakkad-contract-positions
+  name: IIT Palakkad – Contract positions
+  group: academic
+  state: KL
+  url: 'https://www.iitpkd.ac.in/contract-positions'
+- id: iit-palakkad-research-staff
+  name: IIT Palakkad – Research positions on contract
+  group: academic
+  state: KL
+  url: 'https://www.iitpkd.ac.in/resstaffrect'
+- id: mnnit-project-positions
+  name: MNNIT Allahabad – Project positions
+  group: academic
+  state: UP
+  url: 'https://www.mnnit.ac.in/index.php/project-position'
+- id: svnit-jobs
+  name: SVNIT Surat – Jobs
+  group: academic
+  state: GJ
+  url: 'https://www.svnit.ac.in/web/jobs.php'
+- id: nitk-non-teaching
+  name: NIT Karnataka Surathkal – Non-teaching recruitment
+  group: academic
+  state: KA
+  url: 'https://www.nitk.ac.in/recruitment-notification-for-non-teaching-positions'
+- id: nitw-staff-recruitment
+  name: NIT Warangal – Staff recruitment
+  group: academic
+  state: TG
+  url: 'https://nitw.ac.in/staffrecruit'
+  render: true
+- id: nitpy-opportunities
+  name: NIT Puducherry – Opportunities
+  group: academic
+  state: PY
+  url: 'https://www.nitpy.ac.in/Opportunities'
+  render: true
+- id: vnit-recruitment
+  name: VNIT Nagpur – Recruitment
+  group: academic
+  state: MH
+  url: 'https://vnit.ac.in/recruitment-for-non-teaching-group-a-positions/'
+  render: true
+- id: nit-manipur-vacancies
+  name: NIT Manipur – Vacancies
+  group: academic
+  state: MN
+  url: 'https://nitmanipur.ac.in/ViewAll.aspx?view=Vacancies'
+- id: iiit-manipur-recruitment
+  name: IIIT Manipur – Recruitment
+  group: academic
+  state: MN
+  url: 'https://www.iiitmanipur.ac.in/pages/recruitment/recruit.php'
+- id: iiit-surat-career
+  name: IIIT Surat – Career
+  group: academic
+  state: GJ
+  url: 'https://iiitsurat.ac.in/career'
+  render: true
+- id: iiit-nagpur-recruitments
+  name: IIIT Nagpur – Recruitments
+  group: academic
+  state: MH
+  url: 'https://www.iiitn.ac.in/recruitments'
+  render: true
+- id: iiit-trichy-news
+  name: IIIT Tiruchirappalli – News (walk-ins)
+  group: academic
+  state: TN
+  url: 'https://iiitt.ac.in/news'
+  render: true
+- id: niser-staff-regular
+  name: NISER Bhubaneswar – Staff (regular)
+  group: academic
+  state: OD
+  url: 'https://niser.ac.in/career/staff/reg/cr'
+- id: niser-staff-contract
+  name: NISER Bhubaneswar – Staff (fixed-term/contract)
+  group: academic
+  state: OD
+  url: 'https://niser.ac.in/career/staff/ft/cr'
+- id: rgipt-research-positions
+  name: RGIPT Jais – Temporary research positions
+  group: academic
+  state: UP
+  url: 'https://www.rgipt.ac.in/en/page/temporary-research-positions'
+- id: iipe-careers
+  name: IIPE Visakhapatnam – Careers
+  group: academic
+  state: AP
+  url: 'https://www.iipe.ac.in/careers'
+- id: iiest-employment
+  name: IIEST Shibpur – Employment notices
+  group: academic
+  state: WB
+  url: 'https://oldwww1926.iiests.ac.in/IIEST/Notices/?type=Employment'
+  note: the main site is a JS app; its employment-notice list is served from this host
+- id: nlsiu-recruitment
+  name: NLSIU Bengaluru – Recruitment
+  group: academic
+  state: KA
+  url: 'https://www.nls.ac.in/recruitment'
+- id: nalsar-job-openings
+  name: NALSAR Hyderabad – Job openings
+  group: academic
+  state: TG
+  url: 'https://nalsar.ac.in/news-and-events/job-openings/'
+- id: nliu-careers
+  name: NLIU Bhopal – Careers
+  group: academic
+  state: MP
+  url: 'https://nliu.ac.in/job-opportunities/'
+- id: wbnujs-careers
+  name: WBNUJS Kolkata – Careers
+  group: academic
+  state: WB
+  url: 'https://www.nujs.edu/home/careers/'
+- id: nlu-jodhpur-recruitment
+  name: NLU Jodhpur – Recruitment
+  group: academic
+  state: RJ
+  url: 'https://nlujodhpur.ac.in/recruitment'
+- id: hnlu-raipur-vacancies
+  name: HNLU Raipur – Vacancies
+  group: academic
+  state: CG
+  url: 'https://hnlu.ac.in/vacancies/'
+- id: gnlu-careers
+  name: GNLU Gandhinagar – Careers
+  group: academic
+  state: GJ
+  url: 'https://gnlu.ac.in/GNLU/Careers'
+- id: rmlnlu-lucknow
+  name: RMLNLU Lucknow
+  group: academic
+  state: UP
+  url: 'https://www.rmlnlu.ac.in/'
+  render: true
+- id: rgnul-vacancy
+  name: RGNUL Patiala – Vacancy
+  group: academic
+  state: PB
+  url: 'https://www.rgnul.ac.in/vacancy'
+- id: cnlu-recruitment
+  name: CNLU Patna – Recruitment notices
+  group: academic
+  state: BR
+  url: 'https://www.cnlu.ac.in/recruitment-notice/'
+- id: nluo-career
+  name: NLU Odisha – Career
+  group: academic
+  state: OD
+  url: 'https://nluo.ac.in/career'
+- id: nusrl-career
+  name: NUSRL Ranchi – Career
+  group: academic
+  state: JH
+  url: 'https://nusrlranchi.ac.in/recruitment-career/'
+- id: nlu-assam-recruitment
+  name: NLU Assam – Recruitment
+  group: academic
+  state: AS
+  url: 'https://www.nluassam.ac.in/recruitment.php'
+- id: dsnlu-recruitment
+  name: DSNLU Visakhapatnam – Recruitment
+  group: academic
+  state: AP
+  url: 'https://www.dsnlu.ac.in/recruitment'
+- id: dsnlu-non-teaching
+  name: DSNLU Visakhapatnam – Non-teaching
+  group: academic
+  state: AP
+  url: 'https://www.dsnlu.ac.in/recruitment/non-teaching'
+  render: true
+- id: tnnlu-recruitment
+  name: TNNLU Tiruchirappalli – Recruitment
+  group: academic
+  state: TN
+  url: 'https://www.tnnlu.ac.in/Recruitment-Notification'
+- id: mnlu-mumbai-vacancies
+  name: MNLU Mumbai – Vacancies
+  group: academic
+  state: MH
+  url: 'https://www.mnlumumbai.edu.in/vacancies.php'
+- id: mnlu-nagpur-recruitment
+  name: MNLU Nagpur – Recruitment
+  group: academic
+  state: MH
+  url: 'https://nlunagpur.ac.in/requirutment.php'
+- id: mnlu-aurangabad-careers
+  name: MNLU Chhatrapati Sambhajinagar – Careers
+  group: academic
+  state: MH
+  url: 'https://mnlua.ac.in/careers'
+  render: true
+- id: dnlu-jabalpur-career
+  name: DNLU Jabalpur – Career
+  group: academic
+  state: MP
+  url: 'https://www.mpdnlu.ac.in/career.php'
+- id: dbranlu-recruitment
+  name: DBRANLU Sonipat – Recruitment
+  group: academic
+  state: HR
+  url: 'https://www.dbranlu.ac.in/recruitment.html'
+- id: nlu-tripura-recruitment
+  name: NLU Tripura – Recruitment
+  group: academic
+  state: TR
+  url: 'https://nlutripura.ac.in/recruitment/'
+- id: rpnlu-career
+  name: RPNLU Prayagraj – Career
+  group: academic
+  state: UP
+  url: 'https://www.rpnlup.ac.in/category/career/'
+- id: nlu-delhi-careers
+  name: NLU Delhi – Careers
+  group: academic
+  state: DL
+  url: 'https://nludelhi.ac.in/career-opportunities-at-national-law-university-delhi-nlud/'
+- id: bit-mesra-adverts
+  name: BIT Mesra – Recent advertisements
+  group: academic
+  state: JH
+  url: 'https://www.bitmesra.ac.in/show/recent_adv/1'
+- id: bit-mesra-jrf-srf
+  name: BIT Mesra – JRF/SRF openings
+  group: academic
+  state: JH
+  url: 'https://www.bitmesra.ac.in/show/JRF_SRF_openings/1'
+- id: assam-univ-non-teaching
+  name: Assam University Silchar – Non-teaching recruitment
+  group: academic
+  state: AS
+  url: 'https://www.aus.ac.in/recruitment-nonteaching/'
+- id: assam-univ-employment
+  name: Assam University Silchar – Employment notifications
+  group: academic
+  state: AS
+  url: 'https://www.aus.ac.in/employment-notification/'
+- id: gkv-recruitments
+  name: Gurukula Kangri Haridwar – Recruitments
+  group: academic
+  state: UK
+  url: 'https://www.gkv.ac.in/recruitments/'
+- id: iitram-career
+  name: IITRAM Ahmedabad – Career
+  group: academic
+  state: GJ
+  url: 'https://www.iitram.ac.in/career'
+- id: pec-jobs
+  name: Punjab Engineering College – Jobs
+  group: academic
+  state: CH
+  url: 'https://www.pec.ac.in/jobs'
+- id: sliet-vacancy
+  name: SLIET Longowal – Vacancy
+  group: academic
+  state: PB
+  url: 'https://administration.sliet.ac.in/admin-section-2/vacancy/'
+- id: spa-delhi-non-teaching
+  name: SPA Delhi – Non-teaching positions
+  group: academic
+  state: DL
+  url: 'https://www.spa.ac.in/en/careers/non-teaching-positions'
+- id: spa-delhi-project
+  name: SPA Delhi – Project positions
+  group: academic
+  state: DL
+  url: 'https://www.spa.ac.in/en/careers/project-positions'
+- id: smvdu-jobs
+  name: SMVD University Katra – Jobs
+  group: academic
+  state: JK
+  url: 'https://smvdu.ac.in/jobs/'
+- id: cit-kokrajhar-recruitment
+  name: CIT Kokrajhar – Recruitment portal
+  group: academic
+  state: AS
+  url: 'https://recruitment.cit.ac.in/'
+- id: gkciet-recruitment
+  name: GKCIET Malda – Recruitment
+  group: academic
+  state: WB
+  url: 'https://www.gkciet.ac.in/notice/recruitment'
+- id: cu-jammu-jobs
+  name: Central University of Jammu – Jobs
+  group: academic
+  state: JK
+  url: 'https://www.cujammu.ac.in/en/viewAllJobs/'
+- id: cu-karnataka-recruitment
+  name: Central University of Karnataka – Recruitment
+  group: academic
+  state: KA
+  url: 'https://www.cuk.ac.in/recruitment'
+- id: iict-bhadohi-recruitment
+  name: Indian Institute of Carpet Technology – Recruitment
+  group: academic
+  state: UP
+  url: 'http://www.iict.ac.in/Recruitment.htm'
+- id: allahabad-univ-recruitment
+  name: University of Allahabad (JK Institute) – Recruitment
+  group: academic
+  state: UP
+  url: 'https://www.allduniv.ac.in/about-uoa/recruitment'
+- id: iust-awantipora
+  name: Islamic University of Science & Technology
+  group: academic
+  state: JK
+  url: 'https://www.islamicuniversity.edu.in/'
+- id: iiht-salem
+  name: Indian Institute of Handloom Technology Salem
+  group: academic
+  state: TN
+  url: 'https://www.iihtsalem.edu.in/'

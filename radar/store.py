@@ -307,6 +307,9 @@ class Store:
             """SELECT i.*, s.name AS source_name, s.state, s.district, s.grp
                FROM items i JOIN sources s ON s.id = i.source_id
                WHERE i.dup_of IS NULL
+                 -- Corporate tab: only IT roles a CS/IT fresher or junior can apply for (tier A
+                 -- under the source's alert_only rule); sales, admin, senior posts are left out
+                 AND (s.grp IS NOT 'corporate' OR i.tier = 'A')
                  AND ((i.baseline = 0 AND i.first_seen >= ?) OR i.deadline >= ?
                       -- company openings have no last date: show what's still on the careers page
                       OR (s.grp = 'corporate' AND i.last_seen >= ?))

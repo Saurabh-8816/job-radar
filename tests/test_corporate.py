@@ -57,3 +57,22 @@ def test_linkedin_urls_are_fetched_one_at_a_time(monkeypatch):
     assert set(out) == set(li) | {"https://other.example/a"}
     times = [t for u, t in calls if "linkedin" in u]
     assert all(b - a >= 0.045 for a, b in zip(times, times[1:]))
+
+
+def test_corporate_tab_shows_only_fresher_junior_it_roles(tmp_path):
+    from conftest import TODAY
+    from radar.classify import Verdict
+    from radar.models import Item, Source
+    from radar.store import Store
+    store = Store(tmp_path / "c.db")
+    src = Source(id="corp-x", name="X Raipur – Careers", kind="job_titles", url="https://x/careers", group="corporate")
+    store.sync_source(src)
+    ids = {}
+    for title, tier in (("Python Developer", "A"), ("Sales Executive", "C"), ("Project Manager", "C")):
+        rid = store.insert_item(Item(source_id=src.id, title=title, url=f"https://x/{title}", notice_url=src.url), baseline=True)
+        store.save_verdict(rid, Verdict("new", tier, [], [], None))
+        ids[title] = rid
+    store.commit()
+    today = TODAY.isoformat()
+    shown = [r["title"] for r in store.dashboard_rows(today, today)]
+    assert shown == ["Python Developer"]

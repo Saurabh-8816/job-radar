@@ -3634,26 +3634,6 @@
   every_hours: 3
   alert_on: *fresher
   alert_only: true
-- id: corp-li-cg-computer-operator
-  name: LinkedIn – computer operator jobs in Chhattisgarh
-  kind: linkedin_jobs
-  group: corporate
-  filter_jobs: false
-  state: CG
-  url: 'https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=computer%20operator&location=Chhattisgarh%2C%20India&f_TPR=r2592000'
-  every_hours: 3
-  alert_on: *fresher
-  alert_only: true
-- id: corp-li-cg-data-entry-operator
-  name: LinkedIn – data entry operator jobs in Chhattisgarh
-  kind: linkedin_jobs
-  group: corporate
-  filter_jobs: false
-  state: CG
-  url: 'https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=data%20entry%20operator&location=Chhattisgarh%2C%20India&f_TPR=r2592000'
-  every_hours: 3
-  alert_on: *fresher
-  alert_only: true
 - id: corp-li-cg-fresher-it
   name: LinkedIn – fresher IT jobs in Chhattisgarh
   kind: linkedin_jobs

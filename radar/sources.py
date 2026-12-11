@@ -67,6 +67,7 @@ def _watch_source(w: dict) -> Source:
         every_hours=w.get("every_hours", 0), digest=digest, alert_on=w.get("alert_on"),
         use_base=w.get("use_base", False), postback=w.get("postback", False),
         url_filter=w.get("url_filter"), track=w.get("track"),
+        alert_only=w.get("alert_only", False), location_filter=w.get("location_filter"),
     )
 
 

@@ -270,17 +270,20 @@ addEventListener("pagehide", () => store.set("last-visit", DATA.updated));
 // ---- views -----------------------------------------------------------------
 const open = (i) => i.deadline === null || daysLeft(i.deadline) >= 0;
 const live = (i) => statusOf(i) !== "hidden";
+const govt = (i) => i.area !== "Corporate";   // company openings live in their own tab
 const VIEWS = [
   {id: "mine", label: "📌 My applications", test: (i) => !!i.track, sort: "new", allClosed: true,
    empty: "Nothing yet. Every notice about a recruitment you applied to (admit card, exam date, answer key, result) lands here and on Telegram instantly."},
-  {id: "foryou", label: "For you", test: (i) => i.tier === "A" && i.kind === "new" && live(i), sort: "deadline",
+  {id: "foryou", label: "For you", test: (i) => i.tier === "A" && i.kind === "new" && live(i) && govt(i), sort: "deadline",
    empty: "No open matches right now. New ones arrive on Telegram the moment they're found."},
-  {id: "closing", label: "Closing soon", test: (i) => i.kind === "new" && i.tier !== "C" && i.deadline && daysLeft(i.deadline) >= 0 && daysLeft(i.deadline) <= 7 && live(i) && statusOf(i) !== "applied", sort: "deadline",
+  {id: "closing", label: "Closing soon", test: (i) => govt(i) && i.kind === "new" && i.tier !== "C" && i.deadline && daysLeft(i.deadline) >= 0 && daysLeft(i.deadline) <= 7 && live(i) && statusOf(i) !== "applied", sort: "deadline",
    empty: "Nothing you might want closes in the next 7 days."},
-  {id: "maybe", label: "Worth a look", test: (i) => i.tier === "B" && i.kind === "new" && live(i), sort: "new",
+  {id: "maybe", label: "Worth a look", test: (i) => i.tier === "B" && i.kind === "new" && live(i) && govt(i), sort: "new",
    empty: "Nothing here. These are posts that might fit: any-graduate jobs, unclear fields, unreadable adverts."},
-  {id: "updates", label: "Updates", test: (i) => i.kind === "update" && i.tier !== "C" && live(i), sort: "new",
+  {id: "updates", label: "Updates", test: (i) => i.kind === "update" && i.tier !== "C" && live(i) && govt(i), sort: "new",
    empty: "No results, merit lists or date changes."},
+  {id: "corporate", label: "🏢 Corporate", test: (i) => i.area === "Corporate" && live(i), sort: "fresher",
+   empty: "No openings at the Raipur IT companies right now. Fresher / junior roles also come on Telegram."},
   {id: "saved", label: "Saved", test: (i) => ["starred", "applied"].includes(statusOf(i)), sort: "deadline", allClosed: true,
    empty: "Tap ☆ Save on a job to keep it here. The bot reminds you 3 days and 1 day before it closes."},
   {id: "all", label: "All", test: () => true, sort: "new", empty: "Nothing matches."},   // hidden ones too, to unhide
@@ -370,7 +373,7 @@ function card(i) {
       ${deadlineChip(i)}
       ${isNew(i) ? `<span class="chip new">New</span>` : ""}
       ${i.track ? `<span class="chip trk">📌 Your application · ${esc(i.track)}</span>` : ""}
-      ${i.tier === "A" && !i.track ? `<span class="chip tA">Match</span>` : ""}
+      ${i.tier === "A" && !i.track ? `<span class="chip tA">${i.area === "Corporate" ? "Fresher / junior" : "Match"}</span>` : ""}
       ${i.kind === "update" ? `<span class="chip upd">Update</span>` : ""}
       ${s === "applied" ? `<span class="chip st">Applied</span>` : ""}
     </div>
@@ -420,6 +423,10 @@ function rows(view) {
     (!state.within || (i.deadline && daysLeft(i.deadline) >= 0 && daysLeft(i.deadline) <= +state.within)) &&
     (!q || i.search.includes(q)));
   const sort = state.sort || view.sort;
+  if (sort === "fresher") {
+    out.sort((a, b) => (a.tier === "A" ? 0 : 1) - (b.tier === "A" ? 0 : 1) || b.at.localeCompare(a.at));
+    return out;
+  }
   out.sort(sort === "new"
     ? (a, b) => b.at.localeCompare(a.at) || b.id - a.id
     : (a, b) => {

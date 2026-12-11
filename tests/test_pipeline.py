@@ -143,6 +143,23 @@ def test_tracked_application_notices_are_instant_and_labelled(monkeypatch, tmp_p
     assert "your application" not in (other["reasons"] or "")
 
 
+def test_alert_only_source_pings_fresher_roles_and_keeps_the_rest_quiet(monkeypatch, tmp_path):
+    from radar.models import Source
+    src = Source(id="corp", name="Co", kind="watch", url="https://co.example/careers", group="corporate",
+                 filter_jobs=False, alert_on=r"^(?!.*\bsenior\b).*\b(developer|engineer)\b", alert_only=True)
+    rows = ['<li><a href="/a">Careers home</a></li>',
+            '<li><a href="/b">Junior Python Developer</a></li><li><a href="/c">Senior Java Engineer</a></li>']
+    monkeypatch.setattr(pipeline, "load_sources", lambda only=None, **kw: [src])
+    monkeypatch.setattr(pipeline, "today_ist", lambda: TODAY)
+    opts = pipeline.RunOptions(dry_run=True, read_docs=False, build_site=False, db_path=tmp_path / "co.db")
+    for page in (rows[:1], rows):
+        monkeypatch.setattr(pipeline, "fetch_many", lambda urls, **kw: {
+            u: Response(u, True, 200, text="<ul>" + "".join(page) + "</ul>") for u in urls})
+        stats = pipeline.run(opts)
+    tiers = {r["title"]: r["tier"] for r in Store(tmp_path / "co.db").db.execute("SELECT * FROM items WHERE baseline=0")}
+    assert tiers == {"Junior Python Developer": "A", "Senior Java Engineer": "C"} and stats["alerts"] == 1
+
+
 def test_same_notice_on_two_institute_pages_alerts_once(monkeypatch, tmp_path):
     empty = "<html><body><p>none</p></body></html>"
     _run_watch(monkeypatch, tmp_path, [empty, empty])

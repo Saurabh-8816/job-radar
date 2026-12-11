@@ -237,10 +237,11 @@ class AlertRule:
     """A source's alert_on pattern; `track` names the application it follows, if any."""
     pattern: re.Pattern
     track: str | None = None
+    exclusive: bool = False     # alert_only: what doesn't match is stored quietly (tier C)
 
     @classmethod
     def of(cls, source) -> "AlertRule":
-        return cls(re.compile(source.alert_on, re.I), source.track)
+        return cls(re.compile(source.alert_on, re.I), source.track, bool(getattr(source, "alert_only", False)))
 
     def search(self, text: str):
         return self.pattern.search(text)
@@ -249,12 +250,18 @@ class AlertRule:
 def _classify(store, clf, row, today, body="", body_status=None, save_doc=False, quiet=(), alert_on=None):
     verdict = clf.classify(row["title"], row["description"] or "", body,
                            row["end_date"], body_status, today)
-    if (rule := (alert_on or {}).get(row["source_id"])) and rule.search(row["title"]):
+    rule = (alert_on or {}).get(row["source_id"])
+    text = row["title"] if not getattr(rule, "exclusive", False) else f'{row["title"]} {row["description"] or ""}'
+    if rule and rule.search(text):
         # e.g. CTSP announcing a typing-test session: "कौशल परीक्षा" reads as an update elsewhere
         verdict.kind, verdict.tier = "new", "A"
         verdict.reasons.append("this source's notices of this kind are always alerted")
         if getattr(rule, "track", None):
             verdict.reasons.insert(0, f"{TRACK_PREFIX}{rule.track}")
+    elif rule and getattr(rule, "exclusive", False):
+        # company careers pages: only fresher / junior tech roles are worth a ping
+        verdict.tier = "C"
+        verdict.reasons.append("not a fresher/junior tech role: kept on the dashboard only")
     elif verdict.tier == "B" and row["source_id"] in quiet:
         # e.g. a KV walk-in in another state: kept on the dashboard, alerted only if it's a clear match
         verdict.tier = "C"

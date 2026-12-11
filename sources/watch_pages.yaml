@@ -3257,3 +3257,110 @@
   group: academic
   state: TN
   url: 'https://www.iihtsalem.edu.in/'
+# ---- Corporate: Raipur / Naya Raipur IT companies (own dashboard tab) -----------------
+# Only fresher / junior tech roles alert (alert_only): not senior/lead/manager, and not a
+# MINIMUM of 3+ years ("1-3 years" still counts). Everything else stays on the Corporate tab.
+- id: corp-vrize-raipur
+  name: VRIZE Raipur – Careers
+  kind: job_titles
+  group: corporate
+  state: CG
+  url: 'https://www.vrize.com/raipur/careers'
+  filter_jobs: false
+  alert_on: &fresher '^(?!.*\b(senior|sr\.?|lead|manager|architect|principal|head|director|vp|staff|distinguished|fellow|marketing|sales|graphic|video|content|hr|recruiter|accounts?|operations|social\s+media)\b)(?!.*(?<![–\-\d])\b([3-9]|1\d)\s*(\+|-|–|to)?\s*\d*\s*(years?|yrs)).*\b(developer|engineer|programmer|tester|qa|software|devops|full[\s-]?stack|front[\s-]?end|back[\s-]?end|java|python|react|angular|node|\.net|php|flutter|android|ios|odoo|sap|salesforce|data\s+(analyst|engineer|scientist)|business\s+analyst|consultant|it\s+support|technical\s+support|system\s+admin\w*|network)\b'
+  alert_only: true
+- id: corp-nucleusteq-raipur
+  name: NucleusTeq (Raipur office) – Openings
+  kind: breezy
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://nucleusteq.breezy.hr/json'
+  location_filter: raipur
+  alert_on: *fresher
+  alert_only: true
+- id: corp-cubemoons
+  name: Cubemoons Raipur – Careers
+  kind: job_titles
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://www.cubemoons.com/careers'
+  render: true
+  alert_on: *fresher
+  alert_only: true
+- id: corp-hackshade
+  name: Hackshade Technologies Raipur – Careers
+  kind: job_titles
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://www.hackshade.in/careers'
+  alert_on: *fresher
+  alert_only: true
+- id: corp-amicus-global
+  name: Amicus Global Raipur – Careers
+  kind: job_titles
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://www.amicusglobal.com/careers.html'
+  selector: 'h4, h6'
+  alert_on: *fresher
+  alert_only: true
+- id: corp-bluebanyan
+  name: BlueBanyan Raipur – Careers
+  kind: job_titles
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://www.bluebanyan.co.in/careers'
+  alert_on: *fresher
+  alert_only: true
+- id: corp-sjain-ventures
+  name: Sjain Ventures Raipur – Careers
+  kind: job_titles
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://www.sjain.io/careers'
+  alert_on: *fresher
+  alert_only: true
+- id: corp-quantela
+  name: Quantela (Naya Raipur) – Careers
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://careers.quantela.com/jobs'
+  render: true
+  alert_on: *fresher
+  alert_only: true
+- id: corp-nexora
+  name: Nexora Solutions Raipur – Careers
+  kind: job_titles
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://nexorasolutions.in/careers'
+  render: true
+  alert_on: *fresher
+  alert_only: true
+- id: corp-intuit-india
+  name: Intuit India (Bengaluru; no Raipur office listed) – Jobs
+  group: corporate
+  state: IN
+  url: 'https://jobs.intuit.com/location/india-jobs/27595/1269750/2'
+  selector: '#search-results-list'
+  filter_jobs: false
+  alert_on: *fresher
+  alert_only: true
+- id: corp-gloitel
+  name: Gloitel Consulting Raipur – Openings (Talynce board)
+  kind: job_titles
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://talynce.com/careers/gloitel-consulting-pvirate-limited'
+  alert_on: *fresher
+  alert_only: true
+  note: gloitel.com/career is only an application form; openings are posted on this board

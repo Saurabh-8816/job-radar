@@ -31,6 +31,8 @@ class Source:
     digest: bool = True          # False: partial matches are stored quietly, only clear matches alert
     alert_on: str | None = None  # regex: a title matching it is always an instant alert
     track: str | None = None     # an application the user made here: alert_on matches are pinned as "yours"
+    alert_only: bool = False     # only alert_on matches alert (title + description); everything else is stored quietly
+    location_filter: str | None = None  # job boards (breezy): keep only positions whose location matches
     use_base: bool = False       # watch pages: resolve links against the page's <base href> (TIFR)
     postback: bool = False       # watch pages: keep javascript:__doPostBack advert links (ASP.NET, PNB)
     url_filter: str | None = None  # sitemaps: keep only URLs matching this regex (CENJOWS /vacancies/)

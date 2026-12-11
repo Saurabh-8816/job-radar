@@ -1,9 +1,10 @@
-from . import cms_posts, cspdcl, s3waas, saral, servicesetu, sitemap, spa_bundle, sric_kgp, watch
+from . import breezy, cms_posts, cspdcl, job_titles, s3waas, saral, servicesetu, sitemap, spa_bundle, sric_kgp, watch
 
 PARSERS = {"s3waas": s3waas.parse, "watch": watch.parse, "servicesetu": servicesetu.parse,
            "sitemap": sitemap.parse, "cspdcl": cspdcl.parse,
            "saral": saral.parse, "sric_kgp": sric_kgp.parse,
-           "spa_bundle": spa_bundle.parse, "cms_posts": cms_posts.parse}
+           "spa_bundle": spa_bundle.parse, "cms_posts": cms_posts.parse,
+           "job_titles": job_titles.parse, "breezy": breezy.parse}
 
 
 def parse(source, html: str, page_url: str):

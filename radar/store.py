@@ -48,6 +48,11 @@ CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
 DOC_TEXT_LIMIT = 8000   # keep the DB small enough to commit every run
 
 
+def _days_ago(day_iso: str, n: int) -> str:
+    from datetime import date, timedelta
+    return (date.fromisoformat(day_iso[:10]) - timedelta(days=n)).isoformat()
+
+
 class Store:
     def __init__(self, path: Path | str):
         Path(path).parent.mkdir(parents=True, exist_ok=True)
@@ -302,8 +307,10 @@ class Store:
             """SELECT i.*, s.name AS source_name, s.state, s.district, s.grp
                FROM items i JOIN sources s ON s.id = i.source_id
                WHERE i.dup_of IS NULL
-                 AND ((i.baseline = 0 AND i.first_seen >= ?) OR i.deadline >= ?)
-               ORDER BY i.first_seen DESC""", (since_iso, today_iso)).fetchall()
+                 AND ((i.baseline = 0 AND i.first_seen >= ?) OR i.deadline >= ?
+                      -- company openings have no last date: show what's still on the careers page
+                      OR (s.grp = 'corporate' AND i.last_seen >= ?))
+               ORDER BY i.first_seen DESC""", (since_iso, today_iso, _days_ago(today_iso, 3))).fetchall()
 
     def source_of(self, source_id: str):
         return self.db.execute("SELECT * FROM sources WHERE id=?", (source_id,)).fetchone()

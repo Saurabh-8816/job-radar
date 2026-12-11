@@ -23,7 +23,7 @@ UNHEALTHY_SHOWN = 60
 AREA = {
     "district": "CG districts", "cg-state": "CG state", "central": "Central govt",
     "academic": "Institutes", "psu": "PSUs & banks", "state-board": "State boards",
-    "aggregator": "Aggregator", "kv": "Kendriya Vidyalayas",
+    "aggregator": "Aggregator", "kv": "Kendriya Vidyalayas", "corporate": "Corporate",
 }
 
 

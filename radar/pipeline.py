@@ -232,6 +232,9 @@ def _backfill_deadlines(store, clf, today):
     print(f"Deadline backfill: {found} of {len(rows)} undated notices got a last date")
 
 
+_MIN_YEARS = re.compile(r"(?<![–\-\d])\b([3-9]|1\d)\s*(\+|-|–|to)?\s*\d*\s*(years?|yrs)\b", re.I)
+
+
 @dataclass
 class AlertRule:
     """A source's alert_on pattern; `track` names the application it follows, if any."""
@@ -251,8 +254,12 @@ def _classify(store, clf, row, today, body="", body_status=None, save_doc=False,
     verdict = clf.classify(row["title"], row["description"] or "", body,
                            row["end_date"], body_status, today)
     rule = (alert_on or {}).get(row["source_id"])
-    text = row["title"] if not getattr(rule, "exclusive", False) else f'{row["title"]} {row["description"] or ""}'
-    if rule and rule.search(text):
+    # alert_only (company pages): the role must be in the title; the description only vetoes
+    # postings that ask for a minimum of 3+ years (listing text can mix neighbouring roles)
+    matched = bool(rule and rule.search(row["title"]))
+    if matched and getattr(rule, "exclusive", False) and _MIN_YEARS.search(row["description"] or ""):
+        matched = False
+    if matched:
         # e.g. CTSP announcing a typing-test session: "कौशल परीक्षा" reads as an update elsewhere
         verdict.kind, verdict.tier = "new", "A"
         verdict.reasons.append("this source's notices of this kind are always alerted")

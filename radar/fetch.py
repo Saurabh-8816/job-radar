@@ -153,8 +153,35 @@ def get(url: str, *, timeout: float = 20, retries: int = 1,
                     elapsed=time.monotonic() - start)
 
 
+# Hosts that rate-limit bursts (LinkedIn answers HTTP 429 when ~20 searches land at once):
+# their URLs are fetched one after another, this many seconds apart, while the rest run in parallel.
+POLITE = {"www.linkedin.com": 4.0, "linkedin.com": 4.0}
+
+
+def _polite_gap(url: str) -> float | None:
+    host = url.split("/")[2].lower() if "://" in url else ""
+    return POLITE.get(host)
+
+
+def _in_turn(urls, gap, kwargs) -> dict[str, Response]:
+    out = {}
+    for n, u in enumerate(urls):
+        if n:
+            time.sleep(gap)
+        out[u] = get(u, **kwargs)
+    return out
+
+
 def fetch_many(urls, workers: int = 16, **kwargs) -> dict[str, Response]:
     urls = list(dict.fromkeys(urls))
+    slow: dict[float, list[str]] = {}
+    for u in urls:
+        if (gap := _polite_gap(u)) is not None:
+            slow.setdefault(gap, []).append(u)
+    fast = [u for u in urls if _polite_gap(u) is None]
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        results = pool.map(lambda u: get(u, **kwargs), urls)
-        return dict(zip(urls, results))
+        queued = [pool.submit(_in_turn, group, gap, kwargs) for gap, group in slow.items()]
+        results = dict(zip(fast, pool.map(lambda u: get(u, **kwargs), fast)))
+        for q in queued:
+            results.update(q.result())
+    return {u: results[u] for u in urls}

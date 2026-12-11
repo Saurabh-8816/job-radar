@@ -3267,7 +3267,7 @@
   state: CG
   url: 'https://www.vrize.com/raipur/careers'
   filter_jobs: false
-  alert_on: &fresher '^(?!.*\b(senior|sr\.?|lead|manager|architect|principal|head|director|vp|staff|distinguished|fellow|marketing|sales|graphic|video|content|hr|recruiter|accounts?|operations|social\s+media)\b)(?!.*(?<![–\-\d])\b([3-9]|1\d)\s*(\+|-|–|to)?\s*\d*\s*(years?|yrs)).*\b(developer|engineer|programmer|tester|qa|software|devops|full[\s-]?stack|front[\s-]?end|back[\s-]?end|java|python|react|angular|node|\.net|php|flutter|android|ios|odoo|sap|salesforce|data\s+(analyst|engineer|scientist)|business\s+analyst|consultant|it\s+support|technical\s+support|system\s+admin\w*|network)\b'
+  alert_on: &fresher '^(?!.*\b(senior|sr\.?|lead|manager|architect|principal|head|director|vp|staff|distinguished|fellow|marketing|sales|graphic|video|content|hr|recruiter|accounts?|operations|social\s+media)\b)(?!.*(?<![–\-\d])\b([3-9]|1\d)\s*(\+|-|–|to)?\s*\d*\s*(years?|yrs)).*\b(developer|engineer|programmer|tester|qa|software|devops|full[\s-]?stack|front[\s-]?end|back[\s-]?end|java|python|react|angular|node|\.net|php|flutter|android|ios|odoo|sap|salesforce|oracle|data\s+(analyst|engineer|scientist)|business\s+analyst|it\s+support|technical\s+support|system\s+admin\w*|network)\b'
   alert_only: true
 - id: corp-nucleusteq-raipur
   name: NucleusTeq (Raipur office) – Openings
@@ -3364,3 +3364,224 @@
   alert_on: *fresher
   alert_only: true
   note: gloitel.com/career is only an application form; openings are posted on this board
+# ---- Corporate: LinkedIn public job search, all of Chhattisgarh (Raipur, Naya Raipur, Bhilai, Durg,
+# Bilaspur, Rajnandgaon...). One narrow keyword per source: the endpoint returns ~10 cards and won't page.
+# Catches companies that post only on LinkedIn. Polled every 3 h to stay polite.
+- id: corp-li-cg-software-developer
+  name: LinkedIn – software developer jobs in Chhattisgarh
+  kind: linkedin_jobs
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=software%20developer&location=Chhattisgarh%2C%20India&f_TPR=r2592000'
+  every_hours: 3
+  alert_on: *fresher
+  alert_only: true
+- id: corp-li-cg-software-engineer
+  name: LinkedIn – software engineer jobs in Chhattisgarh
+  kind: linkedin_jobs
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=software%20engineer&location=Chhattisgarh%2C%20India&f_TPR=r2592000'
+  every_hours: 3
+  alert_on: *fresher
+  alert_only: true
+- id: corp-li-cg-web-developer
+  name: LinkedIn – web developer jobs in Chhattisgarh
+  kind: linkedin_jobs
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=web%20developer&location=Chhattisgarh%2C%20India&f_TPR=r2592000'
+  every_hours: 3
+  alert_on: *fresher
+  alert_only: true
+- id: corp-li-cg-full-stack-developer
+  name: LinkedIn – full stack developer jobs in Chhattisgarh
+  kind: linkedin_jobs
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=full%20stack%20developer&location=Chhattisgarh%2C%20India&f_TPR=r2592000'
+  every_hours: 3
+  alert_on: *fresher
+  alert_only: true
+- id: corp-li-cg-python-developer
+  name: LinkedIn – python developer jobs in Chhattisgarh
+  kind: linkedin_jobs
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=python%20developer&location=Chhattisgarh%2C%20India&f_TPR=r2592000'
+  every_hours: 3
+  alert_on: *fresher
+  alert_only: true
+- id: corp-li-cg-java-developer
+  name: LinkedIn – java developer jobs in Chhattisgarh
+  kind: linkedin_jobs
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=java%20developer&location=Chhattisgarh%2C%20India&f_TPR=r2592000'
+  every_hours: 3
+  alert_on: *fresher
+  alert_only: true
+- id: corp-li-cg-php-developer
+  name: LinkedIn – php developer jobs in Chhattisgarh
+  kind: linkedin_jobs
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=php%20developer&location=Chhattisgarh%2C%20India&f_TPR=r2592000'
+  every_hours: 3
+  alert_on: *fresher
+  alert_only: true
+- id: corp-li-cg-react-developer
+  name: LinkedIn – react developer jobs in Chhattisgarh
+  kind: linkedin_jobs
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=react%20developer&location=Chhattisgarh%2C%20India&f_TPR=r2592000'
+  every_hours: 3
+  alert_on: *fresher
+  alert_only: true
+- id: corp-li-cg-android-developer
+  name: LinkedIn – android developer jobs in Chhattisgarh
+  kind: linkedin_jobs
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=android%20developer&location=Chhattisgarh%2C%20India&f_TPR=r2592000'
+  every_hours: 3
+  alert_on: *fresher
+  alert_only: true
+- id: corp-li-cg-data-analyst
+  name: LinkedIn – data analyst jobs in Chhattisgarh
+  kind: linkedin_jobs
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=data%20analyst&location=Chhattisgarh%2C%20India&f_TPR=r2592000'
+  every_hours: 3
+  alert_on: *fresher
+  alert_only: true
+- id: corp-li-cg-qa-tester
+  name: LinkedIn – QA tester jobs in Chhattisgarh
+  kind: linkedin_jobs
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=QA%20tester&location=Chhattisgarh%2C%20India&f_TPR=r2592000'
+  every_hours: 3
+  alert_on: *fresher
+  alert_only: true
+- id: corp-li-cg-it-support
+  name: LinkedIn – IT support jobs in Chhattisgarh
+  kind: linkedin_jobs
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=IT%20support&location=Chhattisgarh%2C%20India&f_TPR=r2592000'
+  every_hours: 3
+  alert_on: *fresher
+  alert_only: true
+- id: corp-li-cg-programmer
+  name: LinkedIn – programmer jobs in Chhattisgarh
+  kind: linkedin_jobs
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=programmer&location=Chhattisgarh%2C%20India&f_TPR=r2592000'
+  every_hours: 3
+  alert_on: *fresher
+  alert_only: true
+- id: corp-li-cg-computer-operator
+  name: LinkedIn – computer operator jobs in Chhattisgarh
+  kind: linkedin_jobs
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=computer%20operator&location=Chhattisgarh%2C%20India&f_TPR=r2592000'
+  every_hours: 3
+  alert_on: *fresher
+  alert_only: true
+- id: corp-li-cg-data-entry-operator
+  name: LinkedIn – data entry operator jobs in Chhattisgarh
+  kind: linkedin_jobs
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=data%20entry%20operator&location=Chhattisgarh%2C%20India&f_TPR=r2592000'
+  every_hours: 3
+  alert_on: *fresher
+  alert_only: true
+- id: corp-li-cg-fresher-it
+  name: LinkedIn – fresher IT jobs in Chhattisgarh
+  kind: linkedin_jobs
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=fresher%20IT&location=Chhattisgarh%2C%20India&f_TPR=r2592000'
+  every_hours: 3
+  alert_on: *fresher
+  alert_only: true
+- id: corp-li-cg-network-engineer
+  name: LinkedIn – network engineer jobs in Chhattisgarh
+  kind: linkedin_jobs
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=network%20engineer&location=Chhattisgarh%2C%20India&f_TPR=r2592000'
+  every_hours: 3
+  alert_on: *fresher
+  alert_only: true
+- id: corp-li-cg-devops
+  name: LinkedIn – devops jobs in Chhattisgarh
+  kind: linkedin_jobs
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=devops&location=Chhattisgarh%2C%20India&f_TPR=r2592000'
+  every_hours: 3
+  alert_on: *fresher
+  alert_only: true
+- id: corp-ib-group-careers
+  name: IB Group (Rajnandgaon) – Career openings
+  kind: job_titles
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'http://career.ibgroup.co.in/'
+  render: true
+  alert_on: *fresher
+  alert_only: true
+  note: site is often slow / unreachable; retried every run
+- id: corp-ib-group-site
+  name: IB Group (Rajnandgaon) – Careers page
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://www.ibgroup.co.in/careers'
+  alert_on: *fresher
+  alert_only: true
+- id: corp-leadangel-bhilai
+  name: LeadAngel (Bhilai) – Careers
+  kind: job_titles
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://www.leadangel.com/careers'
+  alert_on: *fresher
+  alert_only: true
+- id: corp-codenicely
+  name: CodeNicely (Raipur) – Careers
+  kind: job_titles
+  group: corporate
+  filter_jobs: false
+  state: CG
+  url: 'https://www.codenicely.in/careers'
+  render: true
+  alert_on: *fresher
+  alert_only: true

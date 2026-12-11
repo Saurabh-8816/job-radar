@@ -44,3 +44,16 @@ def test_fresher_rule_in_sources_picks_junior_tech_roles():
     for title in ("Senior Data Engineer", "Staff Software Engineer", "Technical Lead - Java",
                   "Digital Marketing Intern", "Graphic Designer", "Data Engineer 3+ years", "Distinguished Engineer"):
         assert not rule.search(title), title
+
+
+def test_linkedin_urls_are_fetched_one_at_a_time(monkeypatch):
+    import time as _time
+    from radar import fetch
+    calls = []
+    monkeypatch.setattr(fetch, "get", lambda u, **kw: calls.append((u, _time.monotonic())) or fetch.Response(u, True, 200, text="x"))
+    monkeypatch.setitem(fetch.POLITE, "www.linkedin.com", 0.05)
+    li = [f"https://www.linkedin.com/jobs-guest/x?k={i}" for i in range(3)]
+    out = fetch.fetch_many(li + ["https://other.example/a"])
+    assert set(out) == set(li) | {"https://other.example/a"}
+    times = [t for u, t in calls if "linkedin" in u]
+    assert all(b - a >= 0.045 for a, b in zip(times, times[1:]))

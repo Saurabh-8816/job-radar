@@ -3257,6 +3257,122 @@
   group: academic
   state: TN
   url: 'https://www.iihtsalem.edu.in/'
+# ---- Technology Innovation Hubs (DST NM-ICPS, section-8 foundations at IITs/IIITs/IISc/ISI/IISER) and
+# institute centres of excellence. They hire CS/IT grads on contract (developers, project engineers, JRFs)
+# on their own sites, not the parent institute's page. IBITF (IIT Bhilai) and IIIT-NR AI-CoE are listed above.
+# IIT Roorkee iHub DivyaSampark (tih.iitr.ac.in) and IIT Patna Vishlesan have no reachable careers page (Dec 2026).
+- id: tih-ai4icps-iitkgp
+  name: AI4ICPS I-Hub Foundation – IIT Kharagpur (TIH, AI/ML)
+  group: academic
+  url: 'https://ai4icps.in/opportunity'
+  render: true
+- id: tih-c3ihub-iitk
+  name: C3iHub – IIT Kanpur (TIH, cyber security) – Careers
+  group: academic
+  url: 'https://c3ihub.org/careers'
+  render: true
+- id: tih-c3ihub-iitk-adverts
+  name: C3iHub – IIT Kanpur – Job advertisements (IITK site)
+  group: academic
+  url: 'https://www.iitk.ac.in/job-advertisements-c3ihub'
+- id: tih-pravartak-iitm
+  name: IITM Pravartak – IIT Madras (TIH, sensors/networks) – Careers
+  group: academic
+  url: 'https://www.pravartak.org.in/careers'
+- id: tih-ihfc-iitd
+  name: IHFC – IIT Delhi (TIH, cobotics) – Careers
+  group: academic
+  url: 'https://www.ihfc.co.in/careers/'
+- id: tih-iitb-iot
+  name: TIH Foundation for IoT & IoE – IIT Bombay – Careers
+  group: academic
+  url: 'https://tihiitb.org/home/about-us/careers/'
+- id: tih-tihan-iith
+  name: TiHAN – IIT Hyderabad (TIH, autonomous navigation) – Careers
+  group: academic
+  url: 'https://tihan.iith.ac.in/careers.html'
+- id: tih-awadh-iitrpr
+  name: iHub-AWaDH – IIT Ropar (TIH, agri/water tech) – Hiring
+  group: academic
+  url: 'https://ihub-awadh.in/hiring/'
+- id: tih-ihub-iitmandi
+  name: IIT Mandi iHub & HCi Foundation (TIH) – Careers
+  group: academic
+  url: 'https://www.ihubiitmandi.in/careers/'
+- id: tih-ihub-iitmandi-recruit
+  name: IIT Mandi – iHub & HCi recruitments (IIT Mandi site)
+  group: academic
+  url: 'https://iitmandi.ac.in/recruitments/ihub'
+- id: tih-drishticps-iiti
+  name: IITI DRISHTI CPS Foundation – IIT Indore (TIH) – Careers
+  group: academic
+  url: 'https://drishticps.org/careers'
+  render: true
+- id: tih-ihub-drishti-iitj
+  name: iHub Drishti – IIT Jodhpur (TIH, computer vision/AR-VR) – Jobs
+  group: academic
+  url: 'https://ihub-drishti.ai/jobs'
+- id: tih-iitg
+  name: TIH – IIT Guwahati (TIDF) – Advertisements
+  group: academic
+  url: 'https://iitg.ac.in/tihue/'
+- id: tih-iptif-iitpkd
+  name: IPTIF – IIT Palakkad (TIH) – Careers
+  group: academic
+  url: 'https://www.iptif.tech/careers'
+- id: tih-iittnif-iittp
+  name: IIT Tirupati Navavishkar I-Hub Foundation (TIH) – Careers
+  group: academic
+  url: 'https://iittnif.com/careers'
+- id: tih-texmin-iitism
+  name: TEXMiN – IIT (ISM) Dhanbad (TIH, mining tech) – Career
+  group: academic
+  url: 'https://texmin.in/career/'
+- id: tih-texmin-iitism-people
+  name: TEXMiN – IIT (ISM) Dhanbad – Career (people portal)
+  group: academic
+  url: 'https://people.texmin.in/career/'
+- id: tih-idapt-iitbhu
+  name: I-DAPT Hub Foundation – IIT (BHU) (TIH) – Apply
+  group: academic
+  url: 'https://www.idapthub.org/apply_now'
+- id: tih-artpark-iisc
+  name: ARTPARK @ IISc (TIH, AI & robotics) – Careers
+  group: academic
+  url: 'https://www.artparkcareers.in/'
+  render: true
+- id: tih-ihub-data-iiith
+  name: iHub-Data – IIIT Hyderabad (TIH) – Careers
+  group: academic
+  url: 'https://ihub-data.iiit.ac.in/careers'
+  render: true
+- id: tih-anubhuti-iiitd
+  name: iHub Anubhuti – IIIT Delhi (TIH) – Careers
+  group: academic
+  url: 'https://anubhuti.tech/pages/career'
+- id: tih-ideas-isi
+  name: IDEAS TIH – ISI Kolkata (data science) – Jobs
+  group: academic
+  url: 'https://www.ideas-tih.org/jobs'
+- id: tih-ihub-qtf-iiserp
+  name: I-Hub Quantum Technology Foundation – IISER Pune (TIH) – Jobs
+  group: academic
+  url: 'https://www.quantech.org.in/opportunities/jobs'
+- id: cg-36inc-naya-raipur
+  name: 36Inc (CG Govt incubator, Naya Raipur) – Internship / Job
+  group: academic
+  state: CG
+  url: 'https://36inc.in/career.php'
+- id: nitrr-cosine
+  name: NIT Raipur – Centre of Space & Interplanetary Exploration (COSINE)
+  group: academic
+  state: CG
+  url: 'https://cosine.nitrr.ac.in/'
+- id: nitrr-coecm
+  name: NIT Raipur – Centre of Excellence in Computational Mechanics
+  group: academic
+  state: CG
+  url: 'https://coecm.nitrr.ac.in/'
 # ---- Corporate: Raipur / Naya Raipur IT companies (own dashboard tab) -----------------
 # Only fresher / junior tech roles alert (alert_only): not senior/lead/manager, and not a
 # MINIMUM of 3+ years ("1-3 years" still counts). Everything else stays on the Corporate tab.

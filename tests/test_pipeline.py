@@ -344,3 +344,20 @@ def test_older_notices_merged_under_a_portal_url_surface_quietly_once(monkeypatc
     assert store.surfaced_sibling(p85, url_only)
     other = Item(source_id="immt", title="x", url="https://rects.immt.res.in/apply", notice_url=page, key_hint="w:y|1")
     assert not store.surfaced_sibling(other, url_only)
+
+
+def test_session_tokens_in_the_path_do_not_make_a_link_new():
+    from radar.parsers.watch import stable_key
+    a = stable_key("https://www.ireda.in/IredaWebPortal/careers;jsessionid=023E91146640DB983C566472A3FBD586", "Careers", "", "https://www.ireda.in/")
+    b = stable_key("https://www.ireda.in/IredaWebPortal/careers;jsessionid=C7C670E71B7DC5E0A630D393AA41D00D", "Careers", "", "https://www.ireda.in/")
+    assert a and a == b
+    t1 = "https://ipft.gov.in/page/eyJpdiI6InZJblBwM3FNL3ZDcHhpbUpMbUhOT2c9PSIsInZhbHVlIjoiN3ZoTWxI"
+    t2 = "https://ipft.gov.in/page/eyJpdiI6IkYvR3N5eVFQRityRUV2c0hsY01jYkE9PSIsInZhbHVlIjoiOHkxOXhN"
+    assert stable_key(t1, "Project Staff", "", "https://ipft.gov.in/") == stable_key(t2, "Project Staff", "", "https://ipft.gov.in/")
+    assert stable_key("https://x.gov.in/recruitment/notice-12", "Notice", "", "https://x.gov.in/") is None
+
+
+def test_careers_menu_link_is_not_alerted():
+    from radar.pipeline import _NAV_LINK
+    assert _NAV_LINK.match("Recruitment Notifications") and _NAV_LINK.match("Results & Merit Lists") and _NAV_LINK.match("Careers") and _NAV_LINK.match("Career at IRDAI") and _NAV_LINK.match("Project Staff")
+    assert not _NAV_LINK.match("Recruitment of Assistant Programmer") and not _NAV_LINK.match("Careers – Junior Engineer (IT) advert")

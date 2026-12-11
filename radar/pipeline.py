@@ -22,6 +22,7 @@ from .docs import read_item_docs
 from .fetch import fetch_many
 from .notify import Telegram, format_alert, format_line
 from .parsers import parse
+from .parsers.watch import is_document
 from .pdftext import ocr_languages
 from .sources import due, load_sources
 from .store import Store
@@ -250,10 +251,24 @@ class AlertRule:
         return self.pattern.search(text)
 
 
+# A menu link to a site's careers section ("Careers", "Career at IRDAI", "Project Staff") is not an
+# advert: the page behind it lists every department (IRDAI: "…Information Technology…") and matches.
+_NAV_LINK = re.compile(r"(?i)^\s*(careers?|careers?\s+(at|with)\s+[\w .&-]{2,40}|jobs?|job\s+openings?|current\s+openings?"
+                       r"|openings?|vacanc(y|ies)|recruitments?|opportunit(y|ies)|work\s+with\s+us|join\s+us"
+                       r"|project\s+staff|contractual\s+staff|(recruitment|career|job)s?\s+(notifications?|notices?)|notifications?"
+                       r"|results?(\s*(&|and)\s*merit\s+lists?)?|merit\s+lists?)\s*$")
+
+
 def _classify(store, clf, row, today, body="", body_status=None, save_doc=False, quiet=(), alert_on=None):
     verdict = clf.classify(row["title"], row["description"] or "", body,
                            row["end_date"], body_status, today)
     rule = (alert_on or {}).get(row["source_id"])
+    if (_NAV_LINK.match(row["title"] or "") and not is_document(row["url"] or "")
+            and not (rule and rule.search(row["title"]))):
+        verdict.tier = "C"
+        verdict.reasons.append("a menu link to the careers section, not an advert: not alerted")
+        store.save_verdict(row["id"], verdict, **({"doc_status": body_status, "doc_text": body} if save_doc else {}))
+        return verdict
     # alert_only (company pages): the role must be in the title; the description only vetoes
     # postings that ask for a minimum of 3+ years (listing text can mix neighbouring roles)
     matched = bool(rule and rule.search(row["title"]))

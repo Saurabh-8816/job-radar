@@ -104,6 +104,18 @@ def is_portal_root(url: str, page_url: str = "") -> bool:
             and parts.netloc.lower() != urlsplit(page_url).netloc.lower())
 
 
+# Per-load tokens inside the path: ";jsessionid=…" (IREDA) and encrypted route segments such as
+# Laravel's "page/eyJpdiI6…" (IPFT), which change on every visit.
+# Only these exact shapes: re-keying any other link would make old notices look new again.
+_PATH_PARAM = re.compile(r";jsessionid=[^/]*", re.I)
+_TOKEN_SEGMENT = re.compile(r"^eyJ[A-Za-z0-9_\-=%]{40,}$")
+
+
+def _stable_path(path: str) -> str:
+    path = _PATH_PARAM.sub("", path)
+    return "/".join("*" if _TOKEN_SEGMENT.match(seg) else seg for seg in path.split("/"))
+
+
 def stable_key(url: str, text: str, context: str, page_url: str = "") -> str | None:
     """If the URL carries per-load tokens, identify the link by its stable parts
     (path + remaining params) plus its visible text and row; likewise a link to a
@@ -114,9 +126,10 @@ def stable_key(url: str, text: str, context: str, page_url: str = "") -> str | N
     else:
         params = parse_qsl(parts.query, keep_blank_values=True)
         kept = [(k, v) for k, v in params if k.lower() not in _VOLATILE_PARAMS and not _looks_random(v)]
-        if len(kept) == len(params):
+        path = _stable_path(parts.path)
+        if len(kept) == len(params) and path == parts.path:
             return None
-        base = normalize_url(urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(kept), "")))
+        base = normalize_url(urlunsplit((parts.scheme, parts.netloc, path, urlencode(kept), "")))
     # The row number shifts every time a notice is added on top (CTSP: "1 पुर्नमुल्यांकन…").
     context = _ROW_NUMBER.sub("", context)
     digest = hashlib.sha1(f"{text}|{context}".encode("utf-8")).hexdigest()[:16]

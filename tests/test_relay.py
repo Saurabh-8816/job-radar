@@ -174,3 +174,23 @@ def test_sites_take_turns_for_reading_slots():
     rows = [{"source_id": "rrb", "n": n} for n in range(3)] + [{"source_id": "upsc", "n": 0}, {"source_id": "esic", "n": 0}]
     assert [(r["source_id"], r["n"]) for r in relay._take_turns(rows)] == [
         ("rrb", 0), ("upsc", 0), ("esic", 0), ("rrb", 1), ("rrb", 2)]
+
+
+def test_state_download_leaves_nothing_in_the_project_repo(monkeypatch, tmp_path):
+    import subprocess
+
+    def git(*args, cwd):
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args],
+                              cwd=cwd, capture_output=True, text=True, check=True).stdout
+    origin, laptop = tmp_path / "origin", tmp_path / "laptop"
+    for d in (origin, laptop):
+        d.mkdir()
+        git("init", "-q", cwd=d)
+    (origin / "jobs.db").write_bytes(b"database")
+    git("add", ".", cwd=origin)
+    git("commit", "-q", "-m", "state", cwd=origin)
+    git("branch", "-M", "state", cwd=origin)
+    git("remote", "add", "origin", origin.as_uri(), cwd=laptop)
+    monkeypatch.setattr(relay, "ROOT", laptop)
+    assert relay._fetch_state() == {"jobs.db": b"database"}
+    assert git("count-objects", cwd=laptop).startswith("0 objects")

@@ -18,6 +18,7 @@ import shutil
 import socket
 import sqlite3
 import subprocess
+import tempfile
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -40,6 +41,7 @@ INBOX = DATA_DIR / "inbox"
 CACHE = DATA_DIR / "relay_cache.json"      # keys already shipped (local only, git-ignored)
 CACHE_DAYS = 10
 MAX_RUN_SECONDS = 28 * 60   # a push run still going after this is stuck (see _watchdog)
+STATE_SECONDS = 8 * 60      # slower than this, the run uses the database copy it already has
 OLD_DAYS = 90               # a notice dated earlier than this is sent without reading its advert
 SHIP_TEXT_LIMIT = 120_000   # full advert text travels to GitHub; only the DB copy is trimmed
 
@@ -67,20 +69,50 @@ def _watchdog() -> threading.Timer:
     return timer
 
 
+def _stop(proc: subprocess.Popen):
+    """End a child process together with its own children."""
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True)
+    else:
+        proc.kill()
+    proc.wait()
+
+
+def _fetch_state() -> dict[str, bytes]:
+    """Files on the `state` branch, downloaded through a throwaway repository. Fetched into
+    this one, every run left a 26 MB database copy in .git: 3 GB by December 2026."""
+    url = _git("remote", "get-url", "origin").stdout.strip()
+    files = {}
+    with tempfile.TemporaryDirectory(prefix="jobradar-state-", ignore_cleanup_errors=True) as tmp:
+        if not url or _git("init", "-q", "--bare", tmp).returncode != 0:
+            return files
+        # No pipes: git's helper processes would hold them open after a timeout.
+        fetch = subprocess.Popen(["git", "-C", tmp, "fetch", "-q", "--depth", "1", url, "refs/heads/state"],
+                                 cwd=ROOT, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            if fetch.wait(timeout=STATE_SECONDS) != 0:
+                return files
+        except subprocess.TimeoutExpired:
+            print(f"  the app database is downloading too slowly (over {STATE_SECONDS} s)")
+            _stop(fetch)
+            return files
+        for name in ("jobs.db.gz", "jobs.db", "index.html"):
+            out = subprocess.run(["git", "-C", tmp, "show", f"FETCH_HEAD:{name}"], cwd=ROOT, capture_output=True)
+            if out.returncode == 0:
+                files[name] = out.stdout
+    return files
+
+
 def load_state():
     """Latest database and dashboard from the `state` branch (tools/state.sh). Both are
     git-ignored here, so refreshing them never gets in the way of `git pull`."""
-    if _git("fetch", "-q", "origin", "state").returncode != 0:
+    files = _fetch_state()
+    if not files:
         print("  no state branch to read; using the local copy")
         return
-
-    def show(name):
-        out = subprocess.run(["git", "show", f"FETCH_HEAD:{name}"], cwd=ROOT, capture_output=True)
-        return out.stdout if out.returncode == 0 else None
-
-    packed = show("jobs.db.gz")
-    db = gzip.decompress(packed) if packed is not None else show("jobs.db")   # older state: uncompressed
-    for data, dest in ((db, DEFAULT_DB), (show("index.html"), ROOT / "site" / "index.html")):
+    packed = files.get("jobs.db.gz")
+    db = gzip.decompress(packed) if packed is not None else files.get("jobs.db")   # older state: uncompressed
+    for data, dest in ((db, DEFAULT_DB), (files.get("index.html"), ROOT / "site" / "index.html")):
         if data is not None:
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(data)
@@ -173,7 +205,7 @@ def collect(db_path: Path = DEFAULT_DB, push: bool = False, **kwargs) -> Path | 
 def _collect(db_path: Path, push: bool, doc_limit: int = 40, ocr: bool = True,
              sources: list[Source] | None = None, time_budget: int = 900) -> Path | None:
     if push:
-        pulled = _git("pull", "--rebase", "--autostash", "-q")
+        pulled = _git("pull", "--rebase", "--autostash", "-q", "origin", "main")
         if pulled.returncode != 0:
             print("git pull failed; not relaying this time:\n" + pulled.stderr.strip())
             return None
@@ -303,7 +335,7 @@ def _push(path: Path):
         if pushed.returncode == 0:
             print("  pushed to GitHub")
             return
-        _git("pull", "--rebase", "--autostash", "-q")   # GitHub committed meanwhile; inbox files never conflict
+        _git("pull", "--rebase", "--autostash", "-q", "origin", "main")   # GitHub committed meanwhile; inbox files never conflict
         time.sleep(3 * (attempt + 1))
     print("git push failed; the file stays committed locally and goes up next time:\n" + pushed.stderr.strip())
 

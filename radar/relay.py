@@ -3,32 +3,34 @@
 The laptop fetches only `runner: local` sources, reads new adverts (with OCR), and
 pushes the result as a small JSON file in data/inbox/. The next GitHub run ingests
 those files exactly like pages it fetched itself, so classification, alerts, the
-digest and the dashboard stay in one place. The laptop only reads jobs.db (a copy of
-the `state` branch) and never needs the Telegram token. New files only, so git never
+digest and the dashboard stay in one place. The laptop only reads relay.db (a short
+list from the `state` branch) and never needs the Telegram token. New files only, so git never
 conflicts.
 
     python -m radar.main relay --push     # what the Windows scheduled task runs
 """
 
 import gzip
+import hashlib
 import json
 import os
 import re
-import shutil
 import socket
 import sqlite3
 import subprocess
 import tempfile
 import threading
 import time
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
 from datetime import datetime, timedelta
 from pathlib import Path
 
+import requests
+
 from . import DATA_DIR, DEFAULT_DB, ROOT
 from .classify import Classifier
-from .dashboard import STATIC
 from .docs import read_item_docs
 from . import render
 from .fetch import fetch_many
@@ -40,8 +42,10 @@ from .textutil import IST, now_ist, now_ist_iso
 INBOX = DATA_DIR / "inbox"
 CACHE = DATA_DIR / "relay_cache.json"      # keys already shipped (local only, git-ignored)
 CACHE_DAYS = 10
+RELAY_DB = DATA_DIR / "relay.db"           # known notices, from the state branch (git-ignored)
 MAX_RUN_SECONDS = 28 * 60   # a push run still going after this is stuck (see _watchdog)
-STATE_SECONDS = 8 * 60      # slower than this, the run uses the database copy it already has
+READ_UNTIL = 20 * 60        # adverts not read by this point of a run wait for the next one
+STATE_SECONDS = 4 * 60      # slower than this, the run uses the list it already has
 OLD_DAYS = 90               # a notice dated earlier than this is sent without reading its advert
 SHIP_TEXT_LIMIT = 120_000   # full advert text travels to GitHub; only the DB copy is trimmed
 
@@ -69,55 +73,55 @@ def _watchdog() -> threading.Timer:
     return timer
 
 
-def _stop(proc: subprocess.Popen):
-    """End a child process together with its own children."""
-    if os.name == "nt":
-        subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True)
-    else:
-        proc.kill()
-    proc.wait()
+def _digest(key) -> bytes:
+    """Short form of an item key, enough to recognise it (the relay list stores only this)."""
+    return key if isinstance(key, bytes) else hashlib.sha1(key.encode("utf-8")).digest()[:8]
 
 
-def _fetch_state() -> dict[str, bytes]:
-    """Files on the `state` branch, downloaded through a throwaway repository. Fetched into
-    this one, every run left a 26 MB database copy in .git: 3 GB by December 2026."""
-    url = _git("remote", "get-url", "origin").stdout.strip()
-    files = {}
-    with tempfile.TemporaryDirectory(prefix="jobradar-state-", ignore_cleanup_errors=True) as tmp:
-        if not url or _git("init", "-q", "--bare", tmp).returncode != 0:
-            return files
-        # No pipes: git's helper processes would hold them open after a timeout.
-        fetch = subprocess.Popen(["git", "-C", tmp, "fetch", "-q", "--depth", "1", url, "refs/heads/state"],
-                                 cwd=ROOT, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        try:
-            if fetch.wait(timeout=STATE_SECONDS) != 0:
-                return files
-        except subprocess.TimeoutExpired:
-            print(f"  the app database is downloading too slowly (over {STATE_SECONDS} s)")
-            _stop(fetch)
-            return files
-        for name in ("jobs.db.gz", "jobs.db", "index.html"):
-            out = subprocess.run(["git", "-C", tmp, "show", f"FETCH_HEAD:{name}"], cwd=ROOT, capture_output=True)
-            if out.returncode == 0:
-                files[name] = out.stdout
-    return files
+def save_relay_state(db_path: Path = DEFAULT_DB, dest: Path | None = None) -> Path:
+    """GitHub side (tools/state.sh): the few facts the laptop needs from the database, as a
+    file of about 1 MB. The whole database is 26 MB, and GitHub can be as slow as 11 KB/s
+    from the laptop: downloading that used up a run's time (Dec 2026)."""
+    dest = dest or RELAY_DB.with_suffix(".db.gz")
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        small = Path(tmp) / "relay.db"
+        full, out = sqlite3.connect(db_path), sqlite3.connect(small)
+        out.execute("CREATE TABLE sources (id TEXT, baselined INT, cloud_fail_streak INT, last_status TEXT, last_run TEXT)")
+        out.execute("CREATE TABLE items (source_id TEXT, key BLOB)")
+        out.executemany("INSERT INTO sources VALUES (?,?,?,?,?)", full.execute(
+            "SELECT id, baselined, cloud_fail_streak, last_status, last_run FROM sources"))
+        out.executemany("INSERT INTO items VALUES (?,?)", (
+            (sid, _digest(key)) for sid, key in full.execute("SELECT source_id, key FROM items ORDER BY source_id")))
+        out.commit()
+        out.close()
+        full.close()
+        dest.write_bytes(gzip.compress(small.read_bytes(), 9))
+    return dest
 
 
-def load_state():
-    """Latest database and dashboard from the `state` branch (tools/state.sh). Both are
-    git-ignored here, so refreshing them never gets in the way of `git pull`."""
-    files = _fetch_state()
-    if not files:
-        print("  no state branch to read; using the local copy")
-        return
-    packed = files.get("jobs.db.gz")
-    db = gzip.decompress(packed) if packed is not None else files.get("jobs.db")   # older state: uncompressed
-    for data, dest in ((db, DEFAULT_DB), (files.get("index.html"), ROOT / "site" / "index.html")):
-        if data is not None:
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_bytes(data)
-    for f in STATIC.iterdir():   # icons etc., so the dashboard file opens complete on this laptop
-        shutil.copyfile(f, ROOT / "site" / f.name)
+def load_state() -> Path:
+    """Download GitHub's list of known notices; returns the database to read. If GitHub is
+    too slow, the last copy is used: a notice sent twice is recognised there by its key."""
+    fallback = RELAY_DB if RELAY_DB.exists() else DEFAULT_DB
+    repo = re.search(r"github\.com[/:]([^/]+/[^/]+?)(?:\.git)?$", _git("remote", "get-url", "origin").stdout.strip())
+    if not repo:
+        return fallback
+    url, stop = f"https://raw.githubusercontent.com/{repo[1]}/state/relay.db.gz", time.monotonic() + STATE_SECONDS
+    try:
+        packed = b""
+        with requests.get(url, timeout=30, stream=True) as r:
+            r.raise_for_status()
+            for chunk in r.iter_content(16_384):
+                packed += chunk
+                if time.monotonic() > stop:
+                    raise TimeoutError(f"not finished after {STATE_SECONDS} s")
+        data = gzip.decompress(packed)
+    except (requests.RequestException, OSError, EOFError, zlib.error) as e:
+        print(f"  GitHub's list of known notices didn't download ({type(e).__name__}); using the last copy")
+        return fallback
+    RELAY_DB.parent.mkdir(parents=True, exist_ok=True)
+    RELAY_DB.write_bytes(data)
+    return RELAY_DB
 
 
 def _take_turns(rows: list) -> list:
@@ -131,7 +135,7 @@ def _take_turns(rows: list) -> list:
 
 
 def _read_state(db_path: Path, source_ids) -> tuple[set, set]:
-    """Keys GitHub already has and sources it has baselined, read-only so the
+    """Digests of the keys GitHub already has and sources it has baselined, read-only so the
     laptop's copy of jobs.db never changes (that would block `git pull`)."""
     if not Path(db_path).exists():
         return set(), set()
@@ -139,7 +143,7 @@ def _read_state(db_path: Path, source_ids) -> tuple[set, set]:
     try:
         ids = list(source_ids)
         marks = ",".join("?" * len(ids)) or "''"
-        keys = {r[0] for r in db.execute(f"SELECT key FROM items WHERE source_id IN ({marks})", ids)}
+        keys = {_digest(r[0]) for r in db.execute(f"SELECT key FROM items WHERE source_id IN ({marks})", ids)}
         based = {r[0] for r in db.execute(f"SELECT id FROM sources WHERE baselined=1 AND id IN ({marks})", ids)}
         return keys, based
     finally:
@@ -204,12 +208,13 @@ def collect(db_path: Path = DEFAULT_DB, push: bool = False, **kwargs) -> Path | 
 
 def _collect(db_path: Path, push: bool, doc_limit: int = 40, ocr: bool = True,
              sources: list[Source] | None = None, time_budget: int = 900) -> Path | None:
+    started = time.monotonic()
     if push:
         pulled = _git("pull", "--rebase", "--autostash", "-q", "origin", "main")
         if pulled.returncode != 0:
             print("git pull failed; not relaying this time:\n" + pulled.stderr.strip())
             return None
-        load_state()
+        db_path = load_state()
 
     sources = sources if sources is not None else select_sources(db_path)
     if not sources:
@@ -251,7 +256,7 @@ def _collect(db_path: Path, push: bool, doc_limit: int = 40, ocr: bool = True,
             items = [i for i in items if clf.in_region(i.title)]
         first_contact = s.id not in baselined   # GitHub indexes these silently; no need to read adverts
         for item in items:
-            if item.key in cache or (item.key in known and not first_contact):
+            if item.key in cache or (_digest(item.key) in known and not first_contact):
                 continue
             text, status = result.texts.get(item.key, ("", None))
             row = {**asdict(item), "doc_text": text[:SHIP_TEXT_LIMIT], "doc_status": status}
@@ -271,7 +276,9 @@ def _collect(db_path: Path, push: bool, doc_limit: int = 40, ocr: bool = True,
     to_read = to_read[:doc_limit]
     if to_read:
         print(f"  reading {len(to_read)} new adverts, every page...")
-        deadline = time.monotonic() + time_budget
+        # Counted from the start of the run, so a slow one still sends what it has before
+        # the watchdog ends it (488 sites on a slow evening, Dec 2026).
+        deadline = min(time.monotonic() + time_budget, started + READ_UNTIL)
 
         def read(row):
             docs = [tuple(d) for d in row["docs"]]

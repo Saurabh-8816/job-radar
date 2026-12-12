@@ -176,21 +176,31 @@ def test_sites_take_turns_for_reading_slots():
         ("rrb", 0), ("upsc", 0), ("esic", 0), ("rrb", 1), ("rrb", 2)]
 
 
-def test_state_download_leaves_nothing_in_the_project_repo(monkeypatch, tmp_path):
-    import subprocess
+def test_short_list_from_github_knows_the_same_notices(tmp_path, monkeypatch):
+    import gzip
+    import sqlite3
 
-    def git(*args, cwd):
-        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args],
-                              cwd=cwd, capture_output=True, text=True, check=True).stdout
-    origin, laptop = tmp_path / "origin", tmp_path / "laptop"
-    for d in (origin, laptop):
-        d.mkdir()
-        git("init", "-q", cwd=d)
-    (origin / "jobs.db").write_bytes(b"database")
-    git("add", ".", cwd=origin)
-    git("commit", "-q", "-m", "state", cwd=origin)
-    git("branch", "-M", "state", cwd=origin)
-    git("remote", "add", "origin", origin.as_uri(), cwd=laptop)
-    monkeypatch.setattr(relay, "ROOT", laptop)
-    assert relay._fetch_state() == {"jobs.db": b"database"}
-    assert git("count-objects", cwd=laptop).startswith("0 objects")
+    full = tmp_path / "jobs.db"
+    store = Store(full)
+    store.db.execute("INSERT INTO sources (id, baselined, cloud_fail_streak) VALUES ('upsc', 1, 2)")
+    store.db.commit()
+    db = sqlite3.connect(full)
+    cols = [r[1] for r in db.execute("PRAGMA table_info(items)") if r[3] and r[4] is None and not r[5]]
+    row = {**dict.fromkeys(cols, "x"), "source_id": "upsc", "key": "upsc-advt:15-2026"}
+    db.execute(f"INSERT INTO items ({','.join(row)}) VALUES ({','.join('?' * len(row))})", list(row.values()))
+    db.commit()
+    small = tmp_path / "relay.db"
+    small.write_bytes(gzip.decompress(relay.save_relay_state(full, tmp_path / "relay.db.gz").read_bytes()))
+    assert relay._read_state(small, ["upsc"]) == relay._read_state(full, ["upsc"]) == (
+        {relay._digest("upsc-advt:15-2026")}, {"upsc"})
+    assert relay.cloud_blocked_ids(small) == {"upsc"}
+
+
+def test_failed_list_download_falls_back_to_the_last_copy(tmp_path, monkeypatch):
+    def down(*a, **k):
+        raise relay.requests.ConnectionError("slow")
+    monkeypatch.setattr(relay.requests, "get", down)
+    monkeypatch.setattr(relay, "RELAY_DB", tmp_path / "relay.db")
+    assert relay.load_state() == relay.DEFAULT_DB
+    (tmp_path / "relay.db").write_bytes(b"")
+    assert relay.load_state() == tmp_path / "relay.db"

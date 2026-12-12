@@ -32,6 +32,10 @@ case "${1:-}" in
     if [ -f site/index.html ]; then
       entries=$(printf '%s\n100644 blob %s\tindex.html' "$entries" "$(git hash-object -w site/index.html)")
     fi
+    # The laptop relay downloads only this short list, not the whole database.
+    if python -c "from radar.relay import save_relay_state; save_relay_state()"; then
+      entries=$(printf '%s\n100644 blob %s\trelay.db.gz' "$entries" "$(git hash-object -w data/relay.db.gz)")
+    fi
     tree=$(printf '%s\n' "$entries" | git mktree)
     commit=$(git commit-tree "$tree" -m "${2:-state}")   # no parent: history is not kept
     git push -q -f origin "$commit:refs/heads/state"

@@ -13,6 +13,7 @@ import asyncio
 from .fetch import USER_AGENT, Response
 
 CONCURRENCY = 6
+EXTRA_SECONDS = 35    # on top of the load timeout: idle wait + link settling + reading the page
 _SKIP = {"image", "media", "font"}
 
 
@@ -32,6 +33,13 @@ async def _launch(p):
         except Exception as e:  # this browser flavour isn't installed; try the next
             errors.append(f"{kwargs.get('channel', 'chromium')}: {e.__class__.__name__}")
     raise RuntimeError("no browser available (" + "; ".join(errors) + ")")
+
+
+async def _quietly(closing):
+    try:
+        await asyncio.wait_for(closing, 10)
+    except Exception:
+        pass   # a stuck page or browser won't close politely; leaving it is fine
 
 
 async def _until_links_settle(page, min_wait_ms: int, max_wait_ms: int = 12_000):
@@ -68,27 +76,35 @@ async def _render_all(urls, timeout, settle_ms) -> dict[str, Response]:
 
         gate = asyncio.Semaphore(CONCURRENCY)
 
-        async def one(url):
-            async with gate:
-                page = await ctx.new_page()
+        async def visit(url):
+            page = await ctx.new_page()
+            try:
+                resp = await page.goto(url, wait_until="domcontentloaded", timeout=timeout * 1000)
                 try:
-                    resp = await page.goto(url, wait_until="domcontentloaded", timeout=timeout * 1000)
-                    try:
-                        await page.wait_for_load_state("networkidle", timeout=8_000)
-                    except Exception:
-                        pass  # chatty sites never go idle; the stability check below still applies
-                    await _until_links_settle(page, settle_ms)
-                    status = resp.status if resp else 200
-                    return url, Response(url, status < 400, status, text=await page.content(),
-                                         content_type="text/html",
-                                         error=None if status < 400 else f"HTTP {status}")
-                except Exception as e:
-                    return url, Response(url, False, error=f"render: {e.__class__.__name__}")
-                finally:
-                    await page.close()
+                    await page.wait_for_load_state("networkidle", timeout=8_000)
+                except Exception:
+                    pass  # chatty sites never go idle; the stability check below still applies
+                await _until_links_settle(page, settle_ms)
+                status = resp.status if resp else 200
+                return url, Response(url, status < 400, status, text=await page.content(),
+                                     content_type="text/html",
+                                     error=None if status < 400 else f"HTTP {status}")
+            except Exception as e:
+                return url, Response(url, False, error=f"render: {e.__class__.__name__}")
+            finally:
+                await _quietly(page.close())
+
+        async def one(url):
+            # Playwright puts no time limit on evaluate()/content(): a page whose script never
+            # yields would hold the whole run (this froze the laptop relay for five days).
+            async with gate:
+                try:
+                    return await asyncio.wait_for(visit(url), timeout + EXTRA_SECONDS)
+                except asyncio.TimeoutError:
+                    return url, Response(url, False, error="render: page never finished")
 
         results = dict(await asyncio.gather(*(one(u) for u in urls)))
-        await browser.close()
+        await _quietly(browser.close())
         return results
 
 

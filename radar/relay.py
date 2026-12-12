@@ -12,10 +12,12 @@ conflicts.
 
 import gzip
 import json
+import os
 import shutil
 import socket
 import sqlite3
 import subprocess
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
@@ -36,6 +38,7 @@ from .textutil import IST, now_ist, now_ist_iso
 INBOX = DATA_DIR / "inbox"
 CACHE = DATA_DIR / "relay_cache.json"      # keys already shipped (local only, git-ignored)
 CACHE_DAYS = 10
+MAX_RUN_SECONDS = 28 * 60   # a push run still going after this is stuck (see _watchdog)
 SHIP_TEXT_LIMIT = 120_000   # full advert text travels to GitHub; only the DB copy is trimmed
 
 
@@ -43,6 +46,23 @@ SHIP_TEXT_LIMIT = 120_000   # full advert text travels to GitHub; only the DB co
 
 def _git(*args) -> subprocess.CompletedProcess:
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+
+
+def _kill_tree():
+    """End this process and its children (Playwright's node.exe, browsers, git)."""
+    print(f"Relay: still running after {MAX_RUN_SECONDS // 60} min, so it is stuck; stopping.", flush=True)
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(os.getpid())], capture_output=True)
+    os._exit(1)
+
+
+def _watchdog() -> threading.Timer:
+    """Windows' task time limit only ends the outer console, not this process. A hung browser
+    driver once kept relay.log locked for five days, and every later run died at once."""
+    timer = threading.Timer(MAX_RUN_SECONDS, _kill_tree)
+    timer.daemon = True
+    timer.start()
+    return timer
 
 
 def load_state():
@@ -129,9 +149,17 @@ def _save_cache(cache: dict):
     CACHE.write_text(json.dumps(cache), encoding="utf-8")
 
 
-def collect(db_path: Path = DEFAULT_DB, push: bool = False, doc_limit: int = 40,
-            ocr: bool = True, sources: list[Source] | None = None,
-            time_budget: int = 900) -> Path | None:
+def collect(db_path: Path = DEFAULT_DB, push: bool = False, **kwargs) -> Path | None:
+    timer = _watchdog() if push else None
+    try:
+        return _collect(db_path, push, **kwargs)
+    finally:
+        if timer:
+            timer.cancel()
+
+
+def _collect(db_path: Path, push: bool, doc_limit: int = 40, ocr: bool = True,
+             sources: list[Source] | None = None, time_budget: int = 900) -> Path | None:
     if push:
         pulled = _git("pull", "--rebase", "--autostash", "-q")
         if pulled.returncode != 0:
@@ -226,13 +254,23 @@ def collect(db_path: Path = DEFAULT_DB, push: bool = False, doc_limit: int = 40,
 
 
 def _push(path: Path):
-    rel = path.relative_to(ROOT).as_posix()
-    _git("add", rel)
+    # Files GitHub has read are deleted by the pull, so any other recent one never went up
+    # (its notices are already in the cache and would otherwise be lost).
+    cutoff = time.time() - CACHE_DAYS * 86400
+    files = [f.relative_to(ROOT).as_posix() for f in sorted(INBOX.glob("relay-*.json"))
+             if f == path or f.stat().st_mtime > cutoff]
     # No [skip ci]: this push starts a radar run (radar.yml), which GitHub's own
     # schedule doesn't always do.
-    commit = _git("commit", "-q", "-m", f"relay: {path.stem}")
-    if commit.returncode != 0:
-        print("git commit failed:\n" + commit.stderr.strip())
+    for attempt in range(4):
+        step = _git("add", "--", *files)
+        if step.returncode == 0:
+            step = _git("commit", "-q", "-m", f"relay: {path.stem}", "--", *files)
+            if step.returncode == 0:
+                break
+        time.sleep(5 * (attempt + 1))   # usually another git command holding the index
+    else:
+        print("git commit failed; the file goes up with the next run:\n"
+              + (step.stderr.strip() or step.stdout.strip()))
         return
     for attempt in range(3):
         pushed = _git("push", "-q")

@@ -133,3 +133,38 @@ def test_blocked_sites_get_only_a_quick_retry(monkeypatch, tmp_path):
 def test_digest_warns_when_laptop_is_silent(tmp_path):
     text, _ = digest.build(Store(tmp_path / "d.db"), today=TODAY)
     assert "laptop hasn't checked in" in text
+
+
+def test_push_retries_a_locked_index_and_sends_leftover_files(monkeypatch, tmp_path):
+    import os
+    import subprocess
+    inbox = tmp_path / "data" / "inbox"
+    inbox.mkdir(parents=True)
+    new, unsent, ancient = (inbox / f"relay-x-{n}.json" for n in ("3", "2", "1"))
+    for f in (new, unsent, ancient):
+        f.write_text("{}", encoding="utf-8")
+    os.utime(ancient, (0, 0))
+    monkeypatch.setattr(relay, "ROOT", tmp_path)
+    monkeypatch.setattr(relay, "INBOX", inbox)
+    monkeypatch.setattr(relay.time, "sleep", lambda s: None)
+    calls, locked = [], [128, 0]
+
+    def git(*args):
+        calls.append(args)
+        code = locked.pop(0) if args[0] == "add" and locked else 0
+        return subprocess.CompletedProcess(args, code, "", "index.lock exists" if code else "")
+
+    monkeypatch.setattr(relay, "_git", git)
+    relay._push(new)
+    assert [c[0] for c in calls] == ["add", "add", "commit", "push"]
+    assert calls[-2][-2:] == ("data/inbox/relay-x-2.json", "data/inbox/relay-x-3.json")
+
+
+def test_only_push_runs_get_a_watchdog(env, monkeypatch):
+    started = []
+    monkeypatch.setattr(relay, "_watchdog", lambda: started.append(1))
+    monkeypatch.setattr(relay, "_collect", lambda *a, **kw: None)
+    relay.collect(push=False)
+    assert not started
+    relay.collect(push=True)
+    assert started == [1]

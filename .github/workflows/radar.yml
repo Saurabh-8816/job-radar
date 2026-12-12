@@ -45,7 +45,13 @@ jobs:
           python-version: "3.12"   # no pip cache: GitHub's cache restore stalls ("egress over the account limit")
 
       - name: Install OCR (Tesseract, Hindi + English)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-hin
+        # Some runner images carry a broken packages.microsoft.com source (403, "no longer signed")
+        # that fails `apt-get update` for everything. We need nothing from it: drop it, and don't
+        # let a third-party source's error stop the Ubuntu packages from installing.
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
+          sudo apt-get update -qq || echo "::warning::apt-get update reported errors; installing anyway"
+          sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-hin
 
       - run: pip install -r requirements.txt
 

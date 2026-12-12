@@ -114,6 +114,11 @@ _PATH_PARAM = re.compile(r";jsessionid=[^/]*", re.I)
 _TOKEN_SEGMENT = re.compile(r"^eyJ[A-Za-z0-9_\-=%]{40,}$")
 
 
+# IIT Madras adds a link to a page with a new random name on every visit
+# ("/n141k3TmZdF…G4=.html", 32 bytes in base64), so each visit looked like a new notice.
+_TOKEN_PAGE = re.compile(r"/[A-Za-z0-9_-]{43}=\.html$")
+
+
 def _stable_path(path: str) -> str:
     path = _PATH_PARAM.sub("", path)
     return "/".join("*" if _TOKEN_SEGMENT.match(seg) else seg for seg in path.split("/"))
@@ -256,7 +261,7 @@ def parse(html: str, page_url: str, source) -> ParseResult:
         if not href or (href.lower().startswith(_SKIP_SCHEMES) and not postback):
             continue
         url = page_url if postback else join_url(link_base, href)
-        if not url.startswith("http"):
+        if not url.startswith("http") or _TOKEN_PAGE.search(urlsplit(url).path):
             continue
 
         text = clean(a.get_text(" ")) or clean(a.get("title")) or clean(a.get("aria-label"))

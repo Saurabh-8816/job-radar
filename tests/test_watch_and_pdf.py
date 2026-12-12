@@ -311,3 +311,9 @@ def test_a_neighbouring_corrigendum_link_does_not_make_a_new_drive_an_update(clf
     corr = next(i for i in items if i.title.startswith("CORRIGENDUM"))
     assert clf.classify(drive.title, drive.description, "").kind == "new"
     assert clf.classify(corr.title, corr.description, "").kind == "update"
+
+
+def test_link_to_a_randomly_named_page_is_not_a_notice():
+    html = ('<body><a href="/n141k3TmZdFelzjarLpUtlnW9jhD4vUo3hFncwbTeG4=.html">n141k3TmZdFelzjarLpUtlnW9jhD4vUo3hFncwbTeG4=.html</a>'
+            '<a href="/include/R525_JA_Advertisement.pdf">Advertisement for Junior Assistant</a></body>')
+    assert [i.title for i in watch.parse(html, "https://recruit.iitm.ac.in/", _src()).items] == ["Advertisement for Junior Assistant"]

@@ -7133,6 +7133,7 @@
   note: no job links found yet (page may be built with JavaScript); review
 - id: insurance-regulatory-and-development-authority-irda
   name: Insurance Regulatory and Development Authority (IRDA)
+  enabled: false  # now in watch_pages.yaml
   group: central
   state: IN
   url: https://irdai.gov.in/notifications/vacancies
@@ -7231,6 +7232,7 @@
   job_links: 3
 - id: international-financial-services-centres-authority
   name: International Financial Services Centres Authority
+  enabled: false  # homepage only; see ifsca-careers
   group: central
   state: IN
   url: https://www.ifsca.gov.in/
@@ -11289,6 +11291,7 @@
   note: no job links found yet (page may be built with JavaScript); review
 - id: online-recruitment-national-informatics-centre-nic
   name: Online Recruitment , National Informatics Centre (NIC)
+  enabled: false  # empty frame page; see nic-recruitment
   group: central
   state: DL
   url: https://recruitment.nic.in/
@@ -13016,6 +13019,7 @@
   job_links: 7
 - id: securities-and-exchange-board-of-india-sebi
   name: Securities and Exchange Board of India (SEBI)
+  enabled: false  # now in watch_pages.yaml
   group: central
   state: IN
   url: https://www.sebi.gov.in/sebiweb/about/AboutAction.do?doVacancies=yes
@@ -13190,6 +13194,7 @@
   note: no job links found yet (page may be built with JavaScript); review
 - id: small-industries-development-bank-of-india-sidbi
   name: Small Industries Development Bank of India (SIDBI)
+  enabled: false  # needs a browser; see sidbi-careers
   group: central
   state: UP
   url: https://www.sidbi.in/en/careers
@@ -14899,6 +14904,7 @@
   job_links: 182
 - id: general-insurance-corporation-of-india-gic
   name: General Insurance Corporation of India (GIC)
+  enabled: false  # now in watch_pages.yaml
   group: psu
   state: IN
   url: https://www.gicre.in/en/people-resources/career-en
@@ -15494,6 +15500,7 @@
   note: no job links found yet (page may be built with JavaScript); review
 - id: new-india-assurance-co-ltd
   name: New India Assurance Co. Ltd
+  enabled: false  # now in watch_pages.yaml (laptop)
   group: psu
   state: IN
   url: https://www.newindia.co.in/recruitment/list
@@ -15598,6 +15605,7 @@
   note: unreachable at discovery (ConnectTimeout); homepage watched
 - id: oriental-insurance-company-limited-oicl
   name: Oriental Insurance Company Limited (OICL)
+  enabled: false  # homepage only; see oriental-insurance-careers
   group: psu
   state: IN
   url: https://orientalinsurance.org.in/
@@ -15866,6 +15874,7 @@
   note: moved to the .bank.in domain; old .co.in times out
 - id: united-india-insurance-company-limited
   name: United India Insurance Company Limited
+  enabled: false  # now in watch_pages.yaml (laptop)
   group: psu
   state: IN
   url: https://uiic.co.in/web/careers/recruitment

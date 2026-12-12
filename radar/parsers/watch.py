@@ -287,7 +287,7 @@ def parse(html: str, page_url: str, source) -> ParseResult:
             label = title if in_row else (text or title)   # a button bar's text lists every button
             title = label if section in label else f"{section} – {label}"
         end_date = ((parse_date(context[m.end():m.end() + 40]) if (m := _LAST_DATE.search(context)) else None)
-                    or _table_deadline(a))
+                    or (_table_deadline(a) if getattr(source, "table_deadline", True) else None))
         if not end_date and block is not None:   # the post's "Last Date to Apply" sits in its card
             card = clean(block.get_text(" "))
             end_date = parse_date(card[m.end():m.end() + 40]) if (m := _LAST_DATE.search(card)) else None

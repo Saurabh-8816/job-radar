@@ -35,6 +35,7 @@ class Source:
     location_filter: str | None = None  # job boards (breezy): keep only positions whose location matches
     use_base: bool = False       # watch pages: resolve links against the page's <base href> (TIFR)
     postback: bool = False       # watch pages: keep javascript:__doPostBack advert links (ASP.NET, PNB)
+    table_deadline: bool = True  # watch pages: False when the table's "End Date" isn't the last date to apply (SIDBI)
     url_filter: str | None = None  # sitemaps: keep only URLs matching this regex (CENJOWS /vacancies/)
 
 

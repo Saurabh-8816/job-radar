@@ -68,6 +68,7 @@ def _watch_source(w: dict) -> Source:
         use_base=w.get("use_base", False), postback=w.get("postback", False),
         url_filter=w.get("url_filter"), track=w.get("track"),
         alert_only=w.get("alert_only", False), location_filter=w.get("location_filter"),
+        table_deadline=w.get("table_deadline", True),
     )
 
 

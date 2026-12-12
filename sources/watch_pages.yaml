@@ -539,19 +539,6 @@
   state: IN
   url: https://ongcindia.com/web/eng/career/recruitment-notice
   job_links: 710
-- id: gail
-  name: GAIL
-  group: psu
-  state: IN
-  url: https://gailonline.com/
-  job_links: 2
-- id: coal-india
-  name: Coal India
-  group: psu
-  state: IN
-  url: https://www.coalindia.in/employee-corner/career-cil/
-  job_links: 405
-  runner: local
 - id: sail-careers
   name: SAIL Careers
   group: psu
@@ -590,13 +577,6 @@
   runner: local
   render: true
   note: careers page found by hand (homepage had no job links); built by JavaScript
-- id: hpcl
-  name: HPCL
-  group: psu
-  state: IN
-  url: https://www.hindustanpetroleum.com/job-openings
-  job_links: 22
-  runner: local
 - id: bpcl
   name: BPCL
   group: psu
@@ -1628,12 +1608,6 @@
   selector: 'table a[href*="pdfdownload"]:not([href*="Application"]):not([href*="application"])'
   job_links: 270
   note: contract/outsourced openings NITCON fills for government bodies (ICAT and others); one advert PDF per row
-- id: exim-bank
-  name: EXIM Bank (Export-Import Bank of India)
-  group: psu
-  state: IN
-  url: https://www.eximbankindia.in/careers
-  job_links: 5
 - id: supreme-court-of-india
   name: Supreme Court of India – Recruitments
   group: central
@@ -2949,28 +2923,11 @@
   group: central
   state: IN
   url: 'https://nhb.org.in/en/careers/'
-- id: national-insurance-recruitment
-  name: National Insurance Co. – Recruitment
-  group: psu
-  state: IN
-  url: 'https://nationalinsurance.nic.co.in/recruitment'
 - id: nabfid-careers
   name: NaBFID (National Bank for Financing Infrastructure & Development) – Careers
   group: central
   state: IN
   url: 'https://nabfid.org/careers'
-  render: true
-- id: oriental-insurance-careers
-  name: Oriental Insurance – Careers
-  group: psu
-  state: IN
-  url: 'https://orientalinsurance.org.in/careers'
-  render: true
-- id: aic-careers
-  name: Agriculture Insurance Co. of India – Careers
-  group: psu
-  state: IN
-  url: 'https://www.aicofindia.com/careers'
   render: true
 - id: ecgc-careers
   name: ECGC – Careers
@@ -3987,3 +3944,121 @@
   render: true
   alert_on: *fresher
   alert_only: true
+
+# ---- Regular IT officer posts open to MCA, pay around Rs 1 lakh or more (Dec 2026) ----
+# Adverts naming IT already alert at once through the classifier. The shared rule below adds what
+# its title and PDF check missed: officer / AO / management-trainee notices whose PDF can't be read,
+# and addenda or extended last dates (EXIM Bank's three addenda only reached the daily digest).
+# Left to the classifier: GATE-only drives, results, medical, legal, contract and senior posts.
+- id: exim-bank
+  name: EXIM Bank (Export-Import Bank of India)
+  group: psu
+  state: IN
+  url: https://www.eximbankindia.in/careers
+  alert_on: &officer_posts >-
+    ^(?!.*(result|short\s?-?list|selected|notice of selection|selection (list|methodology)|चयन की सूचना|merit|list of|cut.?off|\bmarks|score|answer|objection|call letter|admit card|hall ticket|interview|document verification|syllabus|pattern|handout|mock|frequently asked|\bfaqs?\b|\bcount\b|applications received|re-?print|refund|scribe|certificate|format|training (portal|notification)|centre|facilitation|hindi version|\(hindi\)|in hindi|hindi notification|medical|doctor|teacher|consultant|advis[eo]r|apprentice|\bintern(ship)?s?\b|young professional|director|chairman|\bcmd\b|general manager|\b[cdg]gm\b|chief|\be-?[5-9]\b|lateral|experienced|deputation|absorption|retired|empanel|engagement|fixed (term|tenure)|contract|tender|security|\blaw\b|legal|actuar|company secretary|official language|liaison|promotion|transfer|order no|surveyor|\bagents?\b|sports|\bgate\b|non.?executive|driver|attendant)).*(addend|corrigend|amendment|last date|closing date|date exten|exten(ded|sion) of|re-?open(ed|ing)?\b|(management|executive|officer)s? trainees?|trainee officers?|administrative officers?|\ba\.?o\.?s?\b|\bmt\b|assistant managers?|सहायक प्रबंधक|(grade|scale).{0,4}(a|b|i)\b|scientist|वैज्ञानिक|technical assistant|specialist officers?|recruitment of .{0,40}(officer|executive|professional)|officers? recruitment)
+- id: sidbi-careers
+  name: SIDBI – Careers (Grade A / B officers)
+  group: psu
+  state: IN
+  url: https://www.sidbi.in/en/careers
+  render: true
+  selector: '#careerLIST'
+  filter_jobs: false
+  table_deadline: false   # its "End Date" is when the page entry expires (31 Mar 2027 for a drive that closed 11 Dec 2026)
+  alert_on: *officer_posts
+- id: securities-and-exchange-board-of-india-sebi
+  name: SEBI – Vacancies
+  group: central
+  state: IN
+  url: https://www.sebi.gov.in/sebiweb/about/AboutAction.do?doVacancies=yes
+  alert_on: *officer_posts
+- id: insurance-regulatory-and-development-authority-irda
+  name: IRDAI – Vacancies
+  group: central
+  state: IN
+  url: https://irdai.gov.in/notifications/vacancies
+  alert_on: *officer_posts
+- id: ifsca-careers
+  name: IFSCA – Careers
+  group: central
+  state: IN
+  url: https://www.ifsca.gov.in/Career
+  render: true
+  selector: '#tblCareerList a[href*="GetFileView"]'   # each notice also has a download link
+  filter_jobs: false
+  alert_on: *officer_posts
+- id: nic-recruitment
+  name: NIC – Recruitment (Scientist-B, STA)
+  group: central
+  state: IN
+  url: https://recruitment.nic.in/index_new.php   # the site's front page is only a frame around this one
+  alert_on: *officer_posts
+- id: coal-india-jobs
+  name: Coal India – Jobs
+  group: psu
+  state: IN
+  url: https://www.coalindia.in/career-cil/jobs-coal-india/   # /employee-corner/career-cil/ lists transfers and promotions
+  runner: local
+  selector: '#_tab'
+  filter_jobs: false
+  alert_on: *officer_posts
+- id: hpcl-jobs
+  name: HPCL – Job openings
+  group: psu
+  state: IN
+  url: https://www.hindustanpetroleum.com/job-openings
+  runner: local
+  sections: '#accordion > .card'   # links only say "View Window Advertisement"; the card names the post
+  alert_on: *officer_posts
+- id: gail-careers
+  name: GAIL – Careers
+  group: psu
+  state: IN
+  url: https://gailonline.com/Vacancies.html
+  render: true
+  selector: '#tabDisplayArea'      # the English list; a Hindi copy follows it
+  sections: '#tabDisplayArea .vacancy-card'
+  filter_jobs: false
+  alert_on: *officer_posts
+- id: national-insurance-recruitment
+  name: National Insurance Co. – Recruitment
+  group: psu
+  state: IN
+  url: 'https://nationalinsurance.nic.co.in/recruitment'
+  sections: '.view-recruitment > .view-content > .views-row'
+  alert_on: *officer_posts
+- id: new-india-assurance-co-ltd
+  name: New India Assurance – Recruitment
+  group: psu
+  state: IN
+  url: https://www.newindia.co.in/recruitment/list
+  runner: local                    # 4.3 MB page: GitHub gives up with "download too slow"
+  alert_on: *officer_posts
+- id: united-india-insurance-company-limited
+  name: United India Insurance – Recruitment
+  group: psu
+  state: IN
+  url: https://uiic.co.in/web/careers/recruitment
+  runner: local                    # answers GitHub with HTTP 403
+  alert_on: *officer_posts
+- id: oriental-insurance-careers
+  name: Oriental Insurance – Careers
+  group: psu
+  state: IN
+  url: 'https://orientalinsurance.org.in/careers'
+  render: true
+  alert_on: *officer_posts
+- id: general-insurance-corporation-of-india-gic
+  name: GIC Re – Careers
+  group: psu
+  state: IN
+  url: https://www.gicre.in/en/people-resources/career-en
+  alert_on: *officer_posts
+- id: aic-careers
+  name: Agriculture Insurance Co. of India – Careers
+  group: psu
+  state: IN
+  url: 'https://www.aicofindia.com/careers'
+  render: true
+  alert_on: *officer_posts

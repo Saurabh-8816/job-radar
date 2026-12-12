@@ -207,12 +207,15 @@
   render: true
   note: no job links found yet (page may be built with JavaScript); review
 - id: rrb-bilaspur
-  name: RRB Bilaspur
+  name: RRB – recruitment updates (all CENs; RRB Bilaspur page of the common RRB portal)
+  kind: rrb_updates
   group: central
   state: CG
-  url: https://rrbbilaspur.gov.in/
-  job_links: 2
+  url: 'https://rrb.indianrailways.gov.in/bilaspur'
   runner: local
+  alert_on: '(?i)– (notification|indicative notice)\b'
+  alert_only: true
+  note: All RRBs moved to rrb.indianrailways.gov.in/<board> (Dec 2026); CENs are common, so one board's update list carries every new recruitment. Times out from GitHub, so the laptop reads it. The per-update pages (/getdata) sit behind a firewall check and are not read.
 - id: upsc
   name: UPSC
   group: central
@@ -2757,6 +2760,8 @@
   group: central
   state: TG
   url: 'https://rrbsecunderabad.gov.in/'
+  enabled: false
+  note: old domain dead; RRBs moved to rrb.indianrailways.gov.in, covered by rrb-bilaspur
 - id: nhai-direct-recruitment
   name: NHAI – Direct recruitment (Deputy Manager Tech/IT etc.)
   group: central

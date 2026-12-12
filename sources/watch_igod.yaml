@@ -8534,6 +8534,7 @@
   state: IN
   url: https://rrb.indianrailways.gov.in/
   job_links: 3
+  runner: local
 - id: ministry-of-road-transport-and-highways-morth
   name: Ministry of Road Transport and Highways (MoRTH)
   group: central
@@ -12073,139 +12074,168 @@
   state: IN
   url: https://www.rrbapply.gov.in/
   job_links: 0
-  note: no job links found yet (page may be built with JavaScript); review
+  enabled: false
+  note: RRB sites moved to rrb.indianrailways.gov.in (Dec 2026); all CEN updates come from rrb-bilaspur
 - id: railway-recruitment-board-rrb-ahmedabad
   name: Railway Recruitment Board (RRB), Ahmedabad
   group: central
   state: IN
   url: https://rrbahmedabad.gov.in/
   job_links: 0
-  note: unreachable at discovery (ConnectTimeout); homepage watched
+  enabled: false
+  note: RRB sites moved to rrb.indianrailways.gov.in (Dec 2026); all CEN updates come from rrb-bilaspur
 - id: railway-recruitment-board-rrb-ajmer
   name: Railway Recruitment Board (RRB), Ajmer
   group: central
   state: IN
   url: https://www.rrbajmer.gov.in/
   job_links: 0
-  note: unreachable at discovery (ConnectTimeout); homepage watched
+  enabled: false
+  note: RRB sites moved to rrb.indianrailways.gov.in (Dec 2026); all CEN updates come from rrb-bilaspur
 - id: railway-recruitment-board-rrb-allahabad
   name: Railway Recruitment Board (RRB), Allahabad
   group: central
   state: UP
   url: https://www.rrbald.gov.in/
   job_links: 0
-  note: unreachable at discovery (HTTP 404); homepage watched
+  enabled: false
+  note: RRB sites moved to rrb.indianrailways.gov.in (Dec 2026); all CEN updates come from rrb-bilaspur
 - id: railway-recruitment-board-rrb-bangalore
   name: Railway Recruitment Board (RRB), Bangalore
   group: central
   state: KA
   url: https://www.rrbbnc.gov.in/
   job_links: 1
+  enabled: false
+  note: RRB sites moved to rrb.indianrailways.gov.in (Dec 2026); all CEN updates come from rrb-bilaspur
 - id: railway-recruitment-board-rrb-bhopal
   name: Railway Recruitment Board (RRB), Bhopal
   group: central
   state: MP
   url: https://www.rrbbhopal.gov.in/
   job_links: 0
-  note: unreachable at discovery (ConnectionError); homepage watched
+  enabled: false
+  note: RRB sites moved to rrb.indianrailways.gov.in (Dec 2026); all CEN updates come from rrb-bilaspur
 - id: railway-recruitment-board-rrb-bhubaneswar
   name: Railway Recruitment Board (RRB), Bhubaneswar
   group: central
   state: OD
   url: https://www.rrbbbs.gov.in/
   job_links: 0
-  note: unreachable at discovery (ConnectionError); homepage watched
+  enabled: false
+  note: RRB sites moved to rrb.indianrailways.gov.in (Dec 2026); all CEN updates come from rrb-bilaspur
 - id: railway-recruitment-board-rrb-chandigarh
   name: Railway Recruitment Board (RRB), Chandigarh
   group: central
   state: CH
   url: https://www.rrbcdg.gov.in/chandigarh
   job_links: 24
+  enabled: false
+  note: RRB sites moved to rrb.indianrailways.gov.in (Dec 2026); all CEN updates come from rrb-bilaspur
 - id: railway-recruitment-board-rrb-chennai
   name: Railway Recruitment Board (RRB), Chennai
   group: central
   state: TN
   url: https://rrbchennai.gov.in/chennai
   job_links: 27
+  enabled: false
+  note: RRB sites moved to rrb.indianrailways.gov.in (Dec 2026); all CEN updates come from rrb-bilaspur
 - id: railway-recruitment-board-rrb-gorakhpur
   name: Railway Recruitment Board (RRB), Gorakhpur
   group: central
   state: UP
   url: https://rrbgkp.gov.in/gorakhpur
   job_links: 12
+  enabled: false
+  note: RRB sites moved to rrb.indianrailways.gov.in (Dec 2026); all CEN updates come from rrb-bilaspur
 - id: railway-recruitment-board-rrb-guwahati
   name: Railway Recruitment Board (RRB), Guwahati
   group: central
   state: IN
   url: https://rrbguwahati.gov.in/
   job_links: 0
-  note: unreachable at discovery (ConnectTimeout); homepage watched
+  enabled: false
+  note: RRB sites moved to rrb.indianrailways.gov.in (Dec 2026); all CEN updates come from rrb-bilaspur
 - id: railway-recruitment-board-rrb-jammu-srinagar
   name: Railway Recruitment Board (RRB), Jammu-Srinagar
   group: central
   state: JK
   url: https://rrbjammu.nic.in/
   job_links: 0
-  note: unreachable at discovery (ConnectTimeout); homepage watched
+  enabled: false
+  note: RRB sites moved to rrb.indianrailways.gov.in (Dec 2026); all CEN updates come from rrb-bilaspur
 - id: railway-recruitment-board-rrb-kolkata
   name: Railway Recruitment Board (RRB), Kolkata
   group: central
   state: IN
   url: https://www.rrbkolkata.gov.in/kolkata
   job_links: 20
+  enabled: false
+  note: RRB sites moved to rrb.indianrailways.gov.in (Dec 2026); all CEN updates come from rrb-bilaspur
 - id: railway-recruitment-board-rrb-malda
   name: Railway Recruitment Board (RRB), Malda
   group: central
   state: IN
   url: https://rrbmalda.gov.in/malda
   job_links: 17
+  enabled: false
+  note: RRB sites moved to rrb.indianrailways.gov.in (Dec 2026); all CEN updates come from rrb-bilaspur
 - id: railway-recruitment-board-rrb-mumbai
   name: Railway Recruitment Board (RRB), Mumbai
   group: central
   state: MH
   url: https://rrbmumbai.gov.in/
   job_links: 0
-  note: unreachable at discovery (ConnectionError); homepage watched
+  enabled: false
+  note: RRB sites moved to rrb.indianrailways.gov.in (Dec 2026); all CEN updates come from rrb-bilaspur
 - id: railway-recruitment-board-rrb-muzaffarpur
   name: Railway Recruitment Board (RRB), Muzaffarpur
   group: central
   state: IN
   url: https://www.rrbmuzaffarpur.gov.in/muzaffarpur
   job_links: 22
+  enabled: false
+  note: RRB sites moved to rrb.indianrailways.gov.in (Dec 2026); all CEN updates come from rrb-bilaspur
 - id: railway-recruitment-board-rrb-patna
   name: Railway Recruitment Board (RRB), Patna
   group: central
   state: BR
   url: https://www.rrbpatna.gov.in/patna
   job_links: 28
+  enabled: false
+  note: RRB sites moved to rrb.indianrailways.gov.in (Dec 2026); all CEN updates come from rrb-bilaspur
 - id: railway-recruitment-board-rrb-prayagraj
   name: Railway Recruitment Board (RRB), Prayagraj
   group: central
   state: IN
   url: https://rrbpryj.gov.in/
   job_links: 0
-  note: no job links found yet (page may be built with JavaScript); review
+  enabled: false
+  note: RRB sites moved to rrb.indianrailways.gov.in (Dec 2026); all CEN updates come from rrb-bilaspur
 - id: railway-recruitment-board-rrb-ranchi
   name: Railway Recruitment Board (RRB), Ranchi
   group: central
   state: IN
   url: https://www.rrbranchi.gov.in/
   job_links: 0
-  note: no job links found yet (page may be built with JavaScript); review
+  enabled: false
+  note: RRB sites moved to rrb.indianrailways.gov.in (Dec 2026); all CEN updates come from rrb-bilaspur
 - id: railway-recruitment-board-rrb-siliguri
   name: Railway Recruitment Board (RRB), Siliguri
   group: central
   state: WB
   url: https://www.rrbsiliguri.gov.in/
   job_links: 0
-  note: unreachable at discovery (ConnectionError); homepage watched
+  enabled: false
+  note: RRB sites moved to rrb.indianrailways.gov.in (Dec 2026); all CEN updates come from rrb-bilaspur
 - id: railway-recruitment-board-rrb-thiruvananthapuram
   name: Railway Recruitment Board (RRB), Thiruvananthapuram
   group: central
   state: IN
   url: https://www.rrbthiruvananthapuram.gov.in/
   job_links: 0
-  note: unreachable at discovery (ConnectTimeout); homepage watched
+  enabled: false
+  note: RRB sites moved to rrb.indianrailways.gov.in (Dec 2026); all CEN updates come from rrb-bilaspur
 - id: railway-recruitment-cell-rrc-hajipur
   name: Railway Recruitment Cell (RRC), Hajipur
   group: central

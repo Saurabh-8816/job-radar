@@ -255,7 +255,7 @@ class AlertRule:
 # advert: the page behind it lists every department (IRDAI: "…Information Technology…") and matches.
 _NAV_LINK = re.compile(r"(?i)^\s*(careers?|careers?\s+(at|with)\s+[\w .&-]{2,40}|jobs?|job\s+openings?|current\s+openings?"
                        r"|openings?|vacanc(y|ies)|recruitments?|opportunit(y|ies)|work\s+with\s+us|join\s+us"
-                       r"|project\s+staff|contractual\s+staff|(recruitment|career|job)s?\s+(notifications?|notices?)|notifications?"
+                       r"|project\s+staff|contractual\s+staff|(recruitment|career|job)s?\s+(notifications?|notices?)"
                        r"|results?(\s*(&|and)\s*merit\s+lists?)?|merit\s+lists?)\s*$")
 
 

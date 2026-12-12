@@ -168,3 +168,9 @@ def test_only_push_runs_get_a_watchdog(env, monkeypatch):
     assert not started
     relay.collect(push=True)
     assert started == [1]
+
+
+def test_sites_take_turns_for_reading_slots():
+    rows = [{"source_id": "rrb", "n": n} for n in range(3)] + [{"source_id": "upsc", "n": 0}, {"source_id": "esic", "n": 0}]
+    assert [(r["source_id"], r["n"]) for r in relay._take_turns(rows)] == [
+        ("rrb", 0), ("upsc", 0), ("esic", 0), ("rrb", 1), ("rrb", 2)]

@@ -22,7 +22,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from . import DATA_DIR, DEFAULT_DB, ROOT
@@ -40,6 +40,7 @@ INBOX = DATA_DIR / "inbox"
 CACHE = DATA_DIR / "relay_cache.json"      # keys already shipped (local only, git-ignored)
 CACHE_DAYS = 10
 MAX_RUN_SECONDS = 28 * 60   # a push run still going after this is stuck (see _watchdog)
+OLD_DAYS = 90               # a notice dated earlier than this is sent without reading its advert
 SHIP_TEXT_LIMIT = 120_000   # full advert text travels to GitHub; only the DB copy is trimmed
 
 
@@ -85,6 +86,16 @@ def load_state():
             dest.write_bytes(data)
     for f in STATIC.iterdir():   # icons etc., so the dashboard file opens complete on this laptop
         shutil.copyfile(f, ROOT / "site" / f.name)
+
+
+def _take_turns(rows: list) -> list:
+    """One row per site, then a second per site, and so on. In list order, 170 RRB updates
+    used every reading slot for hours while UPSC, ESIC and DRDO waited (Dec 2026)."""
+    nth, turns = {}, []
+    for row in rows:
+        n = nth[row["source_id"]] = nth.get(row["source_id"], -1) + 1
+        turns.append((n, row))
+    return [row for _, row in sorted(turns, key=lambda t: t[0])]
 
 
 def _read_state(db_path: Path, source_ids) -> tuple[set, set]:
@@ -192,6 +203,7 @@ def _collect(db_path: Path, push: bool, doc_limit: int = 40, ocr: bool = True,
             if s.render:
                 responses.update(render.render_many([s.url], timeout=60))
     entries, to_read = [], []
+    old = (now_ist().date() - timedelta(days=OLD_DAYS)).isoformat()
     for s in sources:
         r = responses[s.url]
         entry = {"source": asdict(s), "status": "failed", "error": r.error, "items": []}
@@ -214,12 +226,15 @@ def _collect(db_path: Path, push: bool, doc_limit: int = 40, ocr: bool = True,
             entry["items"].append(row)
             if status:          # the source already supplied the advert text
                 continue
-            if (item.docs or item.url != item.notice_url) and not first_contact:
+            if (item.start_date or "9999") < old:   # sent as is: not worth a reading slot
+                row["doc_status"] = "skipped"
+            elif (item.docs or item.url != item.notice_url) and not first_contact:
                 to_read.append(row)
 
     # GitHub can't fetch these sites' adverts itself, so a notice is only shipped once its
     # advert has been read here. Anything over the limit or the time budget waits for the
     # next relay run (it isn't cached, so it's picked up again).
+    to_read = _take_turns(to_read)
     later = to_read[doc_limit:]
     to_read = to_read[:doc_limit]
     if to_read:

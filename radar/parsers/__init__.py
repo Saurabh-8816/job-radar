@@ -1,4 +1,4 @@
-from . import breezy, cms_posts, cspdcl, institute_feeds, job_titles, linkedin_jobs, rrb_updates, s3waas, saral, servicesetu, sitemap, spa_bundle, sric_kgp, watch
+from . import breezy, cms_posts, cspdcl, govt_feeds, institute_feeds, job_titles, linkedin_jobs, rrb_updates, s3waas, saral, servicesetu, sitemap, spa_bundle, sric_kgp, watch
 
 PARSERS = {"s3waas": s3waas.parse, "watch": watch.parse, "servicesetu": servicesetu.parse,
            "sitemap": sitemap.parse, "cspdcl": cspdcl.parse,
@@ -7,7 +7,8 @@ PARSERS = {"s3waas": s3waas.parse, "watch": watch.parse, "servicesetu": services
            "job_titles": job_titles.parse, "breezy": breezy.parse,
            "linkedin_jobs": linkedin_jobs.parse,
            "rrb_updates": rrb_updates.parse,
-           "iitd_projects": institute_feeds.iitd, "iith_jobs": institute_feeds.iith}
+           "iitd_projects": institute_feeds.iitd, "iith_jobs": institute_feeds.iith,
+           "upsc_adverts": govt_feeds.upsc, "navodaya": govt_feeds.navodaya}
 
 
 def parse(source, html: str, page_url: str):

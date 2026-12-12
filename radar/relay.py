@@ -13,6 +13,7 @@ conflicts.
 import gzip
 import json
 import os
+import re
 import shutil
 import socket
 import sqlite3
@@ -180,6 +181,16 @@ def _collect(db_path: Path, push: bool, doc_limit: int = 40, ocr: bool = True,
           f"({len(sources) - fallback} laptop-only, {fallback} GitHub is failing on)...")
     responses = fetch_many([s.url for s in sources if not s.render], timeout=25)
     responses.update(render.render_many([s.url for s in sources if s.render]))
+    # Nobody else reads the laptop-only sites, so one that timed out while ~100 others were
+    # loading (CG Police, RRB: Dec 2026) gets a second, unhurried try.
+    again = [s for s in sources if s.runner == "local" and not responses[s.url].ok
+             and re.search(r"(?i)timeout|ConnectionError|never finished|too slow", responses[s.url].error or "")]
+    if again:
+        print(f"  second try for {len(again)} laptop-only sites...")
+        responses.update(fetch_many([s.url for s in again if not s.render], workers=4, timeout=45))
+        for s in again:
+            if s.render:
+                responses.update(render.render_many([s.url], timeout=60))
     entries, to_read = [], []
     for s in sources:
         r = responses[s.url]

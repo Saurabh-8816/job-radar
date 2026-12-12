@@ -82,6 +82,7 @@ job_core_words:
 # Boilerplate removed from advert text before matching: it names a computing term without
 # being about the job (e.g. every Aadhaar clause cites MeitY).
 body_ignore:
+  - re:\bcomputing\s+(the|any|such|a)\s+(period|age|length|service|experience|duration)\b   # UPSC legal posts
   - re:\b(https?://|www\.)\S+          # web addresses ("iiserkol.ac.in/web/…" isn't a web-development post)
   - re:\b[\w.+-]+@[\w-]+\.[\w.-]+      # e-mail addresses
   - re:\binstitutes?\s+of\s+information\s+technology\b   # IIIT names: "Indian Institute of Information Technology Dharwad"

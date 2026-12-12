@@ -217,18 +217,20 @@
   alert_only: true
   note: All RRBs moved to rrb.indianrailways.gov.in/<board> (Dec 2026); CENs are common, so one board's update list carries every new recruitment. Times out from GitHub, so the laptop reads it. The per-update pages (/getdata) sit behind a firewall check and are not read.
 - id: upsc
-  name: UPSC
+  name: UPSC – recruitment advertisements
+  kind: upsc_adverts
   group: central
   state: IN
-  url: https://upsc.gov.in/recruitment/recruitment-advertisement
-  job_links: 31
+  url: https://upsc.gov.in/advertisements/
   runner: local
+  note: new website Dec 2026 (old /recruitment/recruitment-advertisement only shows menus)
 - id: upsc-exams
   name: UPSC exams
   group: central
   state: IN
-  url: https://upsc.gov.in/examinations/active-exams
-  job_links: 28
+  url: https://upsc.gov.in/active-examinations/
+  selector: tr.exam-table-row a
+  filter_jobs: false   # exam names carry no job words
   runner: local
 - id: ssc
   name: SSC
@@ -486,15 +488,14 @@
   state: IN
   url: https://kvsangathan.nic.in/
   job_links: 11
-- id: navodaya-vidyalaya-samiti
-  name: Navodaya Vidyalaya Samiti
+- id: navodaya-recruitment
+  name: Navodaya Vidyalaya Samiti – Recruitment
+  kind: navodaya
   group: central
   state: IN
-  url: https://navodaya.gov.in/
-  job_links: 2
-  render: true
+  url: 'https://navodaya.gov.in/api/public/media?organization_id=100&media_type_id=7&page=1&limit=100'
   runner: local
-  note: no job links found yet (page may be built with JavaScript); review
+  note: new website Dec 2026; this is the list behind its recruitment box
 - id: bhel
   name: BHEL
   group: psu

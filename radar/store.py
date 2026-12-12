@@ -23,7 +23,8 @@ CREATE TABLE IF NOT EXISTS sources (
     last_item_count INTEGER DEFAULT 0,
     consecutive_failures INTEGER DEFAULT 0,
     note TEXT,               -- kept until the digest reports it (e.g. link-format churn)
-    cloud_fail_streak INTEGER DEFAULT 0   -- GitHub's own failures in a row; >=1 means the laptop relay takes over
+    cloud_fail_streak INTEGER DEFAULT 0,  -- GitHub's own failures in a row; >=1 means the laptop relay takes over
+    laptop_run TEXT          -- when the laptop last tried it, answered or not
 );
 CREATE TABLE IF NOT EXISTS items (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -64,6 +65,8 @@ class Store:
             self.db.execute("ALTER TABLE sources ADD COLUMN note TEXT")
         if "cloud_fail_streak" not in cols:
             self.db.execute("ALTER TABLE sources ADD COLUMN cloud_fail_streak INTEGER DEFAULT 0")
+        if "laptop_run" not in cols:
+            self.db.execute("ALTER TABLE sources ADD COLUMN laptop_run TEXT")
 
     def close(self):
         self.db.commit()
@@ -118,6 +121,11 @@ class Store:
             self.db.execute("UPDATE sources SET cloud_fail_streak=0 WHERE id=?", (source_id,))
         else:
             self.db.execute("UPDATE sources SET cloud_fail_streak=cloud_fail_streak+1 WHERE id=?", (source_id,))
+
+    def laptop_checked(self, source_id: str, when: str):
+        """Kept apart from last_run, which GitHub's failed tries also move: the laptop read
+        that as "just checked" and skipped the site (369 sites in one evening, Dec 2026)."""
+        self.db.execute("UPDATE sources SET laptop_run=? WHERE id=?", (when, source_id))
 
     def last_runs(self) -> dict[str, str]:
         return {r["id"]: r["last_run"] for r in self.db.execute("SELECT id, last_run FROM sources")

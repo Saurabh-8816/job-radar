@@ -26,7 +26,7 @@ from .parsers.watch import is_document
 from .pdftext import ocr_languages
 from .sources import due, load_sources
 from .store import Store
-from .textutil import now_ist, today_ist
+from .textutil import now_ist, now_ist_iso, today_ist
 
 MAX_INDIVIDUAL_ALERTS = 10
 
@@ -190,6 +190,7 @@ def _ingest_inbox(ctx: _Run):
     for path, generated, entries in relay.load_inbox():
         for source, status, error, items, doc_texts in entries:
             ctx.store.sync_source(source)
+            ctx.store.laptop_checked(source.id, generated or now_ist_iso())
             if not source.digest:
                 ctx.quiet.add(source.id)
             if source.alert_on:

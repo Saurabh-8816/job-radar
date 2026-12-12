@@ -204,3 +204,73 @@ def test_failed_list_download_falls_back_to_the_last_copy(tmp_path, monkeypatch)
     assert relay.load_state() == relay.DEFAULT_DB
     (tmp_path / "relay.db").write_bytes(b"")
     assert relay.load_state() == tmp_path / "relay.db"
+
+
+def _blocked_db(tmp_path, rows):
+    """rows: id -> (last_run, last_ok, laptop_run, GitHub failures in a row), times as hours ago."""
+    from datetime import timedelta
+
+    from radar.textutil import now_ist
+    ago = lambda h: None if h is None else (now_ist() - timedelta(hours=h)).isoformat(timespec="seconds")
+    db = tmp_path / "jobs.db"
+    store = Store(db)
+    for sid, (run, ok, laptop, streak) in rows.items():
+        store.db.execute("INSERT INTO sources (id, last_run, last_ok, laptop_run, cloud_fail_streak, last_status) "
+                         "VALUES (?,?,?,?,?,'failed')", (sid, ago(run), ago(ok), ago(laptop), streak))
+    store.close()
+    return db
+
+
+def _bulk(monkeypatch, ids, every_hours=6):
+    srcs = [Source(id=i, name=i, kind="watch", url=f"https://{i}.gov.in/", group="central", every_hours=every_hours) for i in ids]
+    monkeypatch.setattr(relay, "load_sources", lambda runner=None: [VYAPAM] if runner == "local" else srcs)
+
+
+def test_githubs_failed_try_does_not_count_as_a_check(monkeypatch, tmp_path):
+    # 12 Dec 2026: GitHub failed on 369 sites at 20:20; the laptop's next three runs skipped them all.
+    db = _blocked_db(tmp_path, {"cisf": (0.2, 240, None, 90), "itbp": (0.2, 240, 20, 90),
+                                "done": (0.2, 2, 2, 90), "refused": (0.2, 240, 2, 90), "fine": (1, 1, None, 0)})
+    _bulk(monkeypatch, ["cisf", "itbp", "done", "refused", "fine"])
+    assert [s.id for s in relay.select_sources(db)] == ["cg-vyapam", "cisf", "itbp"]
+
+
+def test_dead_sites_go_last_and_once_a_day(monkeypatch, tmp_path):
+    old = 24 * 40
+    db = _blocked_db(tmp_path, {"never-a": (1, None, None, 90), "never-b": (1, None, 8, 90), "gone": (1, old, 30, 90),
+                                "alive-a": (1, 50, 9, 90), "alive-b": (1, 40, 8, 90)})
+    _bulk(monkeypatch, ["never-a", "never-b", "gone", "alive-a", "alive-b"])
+    picked = relay.select_sources(db)
+    assert [s.id for s in picked] == ["cg-vyapam", "alive-a", "alive-b", "never-a", "gone"]
+    assert {s.every_hours for s in picked[1:]} == {6}          # GitHub gets the source as configured
+    monkeypatch.setattr(relay, "SITE_LIMIT", 3)
+    assert [s.id for s in relay.select_sources(db)][:3] == ["cg-vyapam", "alive-a", "alive-b"]
+    assert len(relay.select_sources(db)) == 4
+    monkeypatch.setattr(relay, "SITE_LIMIT", 1)
+    assert [s.id for s in relay.select_sources(db)] == ["cg-vyapam", "alive-a"]
+
+
+def test_laptop_tries_are_recorded_and_sent_back_to_it(env, tmp_path):
+    import gzip
+    laptop, github, db = env
+    laptop(error="ConnectTimeout")
+    github()
+    small = tmp_path / "relay.db"
+    small.write_bytes(gzip.decompress(relay.save_relay_state(db, tmp_path / "relay.db.gz").read_bytes()))
+    last_ok, tried = relay._checks(small)
+    assert last_ok == {} and set(tried) == {"cg-vyapam"}
+    laptop(page(2))
+    github()
+    last_ok, tried = relay._checks(db)
+    assert set(last_ok) == set(tried) == {"cg-vyapam"}
+
+
+def test_a_list_saved_by_an_older_version_still_works(monkeypatch, tmp_path):
+    import sqlite3
+    db = tmp_path / "relay.db"
+    c = sqlite3.connect(db)
+    c.execute("CREATE TABLE sources (id TEXT, baselined INT, cloud_fail_streak INT, last_status TEXT, last_run TEXT)")
+    c.execute("INSERT INTO sources VALUES ('cisf', 1, 5, 'failed', '2026-12-12T20:20:00+05:30')")
+    c.commit()
+    c.close()
+    _bulk(monkeypatch, ["cisf"])
+    assert [s.id for s in relay.select_sources(db)] == ["cg-vyapam", "cisf"]

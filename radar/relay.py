@@ -23,7 +23,7 @@ import threading
 import time
 import zlib
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -45,6 +45,8 @@ CACHE_DAYS = 10
 RELAY_DB = DATA_DIR / "relay.db"           # known notices, from the state branch (git-ignored)
 MAX_RUN_SECONDS = 28 * 60   # a push run still going after this is stuck (see _watchdog)
 READ_UNTIL = 20 * 60        # adverts not read by this point of a run wait for the next one
+SITE_LIMIT = 400            # sites one run takes over from GitHub; the rest wait for the next run
+DEAD_DAYS = 14              # a site nobody has reached for this long is tried once a day
 STATE_SECONDS = 4 * 60      # slower than this, the run uses the list it already has
 OLD_DAYS = 90               # a notice dated earlier than this is sent without reading its advert
 SHIP_TEXT_LIMIT = 120_000   # full advert text travels to GitHub; only the DB copy is trimmed
@@ -86,10 +88,11 @@ def save_relay_state(db_path: Path = DEFAULT_DB, dest: Path | None = None) -> Pa
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         small = Path(tmp) / "relay.db"
         full, out = sqlite3.connect(db_path), sqlite3.connect(small)
-        out.execute("CREATE TABLE sources (id TEXT, baselined INT, cloud_fail_streak INT, last_status TEXT, last_run TEXT)")
+        out.execute("CREATE TABLE sources (id TEXT, baselined INT, cloud_fail_streak INT, last_status TEXT, "
+                    "last_run TEXT, last_ok TEXT, laptop_run TEXT)")
         out.execute("CREATE TABLE items (source_id TEXT, key BLOB)")
-        out.executemany("INSERT INTO sources VALUES (?,?,?,?,?)", full.execute(
-            "SELECT id, baselined, cloud_fail_streak, last_status, last_run FROM sources"))
+        out.executemany("INSERT INTO sources VALUES (?,?,?,?,?,?,?)", full.execute(
+            "SELECT id, baselined, cloud_fail_streak, last_status, last_run, last_ok, laptop_run FROM sources"))
         out.executemany("INSERT INTO items VALUES (?,?)", (
             (sid, _digest(key)) for sid, key in full.execute("SELECT source_id, key FROM items ORDER BY source_id")))
         out.commit()
@@ -163,12 +166,16 @@ def cloud_blocked_ids(db_path: Path) -> set[str]:
         db.close()
 
 
-def _last_runs(db_path: Path) -> dict[str, str]:
+def _checks(db_path: Path) -> tuple[dict, dict]:
+    """(when each site last answered anyone, when the laptop last tried it)."""
     if not Path(db_path).exists():
-        return {}
+        return {}, {}
     db = sqlite3.connect(f"file:{Path(db_path).as_posix()}?mode=ro", uri=True)
     try:
-        return {r[0]: r[1] for r in db.execute("SELECT id, last_run FROM sources WHERE last_run IS NOT NULL")}
+        have = {r[1] for r in db.execute("PRAGMA table_info(sources)")}
+        column = lambda name: ({r[0]: r[1] for r in db.execute(f"SELECT id, {name} FROM sources WHERE {name} IS NOT NULL")}
+                               if name in have else {})   # a list saved by an older version
+        return column("last_ok"), column("laptop_run")
     finally:
         db.close()
 
@@ -177,10 +184,23 @@ def select_sources(db_path: Path = DEFAULT_DB) -> list[Source]:
     """`runner: local` sources, plus any GitHub source that GitHub couldn't reach last
     time (NIC blocks GitHub for some district sites, SarkariResult answers it 403...).
     No manual list: if a site starts blocking GitHub, the laptop picks it up next run.
-    Twice-a-day / daily sources (the bulk directory lists) wait until they're due."""
-    blocked = cloud_blocked_ids(db_path)
-    picked = load_sources(runner="local") + [s for s in load_sources(runner="cloud") if s.id in blocked]
-    return due(picked, _last_runs(db_path), now_ist(), limit=400)
+    Twice-a-day / daily sources (the bulk directory lists) wait until they're due, counted
+    from the last answer or the laptop's own last try. GitHub's failed tries don't count.
+    Sites nobody has reached for DEAD_DAYS go last and at most once a day, so some 300 dead
+    addresses don't use up every run."""
+    blocked, now = cloud_blocked_ids(db_path), now_ist()
+    last_ok, tried = _checks(db_path)
+    checked = {i: max(last_ok.get(i, ""), tried.get(i, "")) for i in last_ok.keys() | tried.keys()}
+    alive_since = (now - timedelta(days=DEAD_DAYS)).isoformat()
+    alive, dead = [], []
+    for s in load_sources(runner="cloud"):
+        if s.id in blocked:
+            (alive if last_ok.get(s.id, "") >= alive_since else dead).append(s)
+    picked = due(load_sources(runner="local") + alive, checked, now, limit=SITE_LIMIT)
+    daily = [replace(s, every_hours=max(s.every_hours, 24)) for s in dead]
+    room = SITE_LIMIT - sum(1 for s in picked if s.runner != "local")
+    again = {s.id for s in due(daily, checked, now, limit=max(room, 0))}
+    return picked + [s for s in dead if s.id in again]
 
 
 def _load_cache() -> dict:

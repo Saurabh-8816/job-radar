@@ -25,6 +25,9 @@ _LAST_DATE = re.compile(r"(?:last|closing)\s*date\s*[:\-–]?\s*", re.I)   # dat
 
 _SKIP_SCHEMES = ("javascript:", "mailto:", "tel:", "#", "whatsapp:")
 _END_TAGS = re.compile(r"</(?:body|html)\s*>", re.I)
+# IIITDM Kurnool pastes a whole link into href: <a href="<a href="URL">URL</a>" …>. Read as
+# written, every such advert gets the same broken URL and only the first is kept.
+_NESTED_HREF = re.compile(r'href="<a href="([^"<>]+)"[^>]*>[^<]*</a>"', re.I)
 _DOC_EXT = (".pdf", ".doc", ".docx", ".xls", ".xlsx", ".jpg", ".jpeg", ".png")
 _GENERIC = {
     "click here", "here", "view", "download", "details", "more", "read more",
@@ -205,7 +208,7 @@ def _soup(html: str):
     """lxml stops reading at </html>. NITTTR Chennai prints its header include as a whole
     page (ending </body></html>) before the recruitment table, which was lost; both end
     tags are optional, so they're dropped first."""
-    return BeautifulSoup(_END_TAGS.sub("", html), "lxml")
+    return BeautifulSoup(_NESTED_HREF.sub(r'href="\1"', _END_TAGS.sub("", html)), "lxml")
 
 
 def _section_headings(soup, sections):

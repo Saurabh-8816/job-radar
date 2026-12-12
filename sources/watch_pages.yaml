@@ -1776,6 +1776,272 @@
   state: IN
   url: https://nitc.ac.in/non-faculty-recruitments
   selector: 'a[href*="/recruitments/"]'
+# ---- Contract / non-faculty / project-staff pages of IITs, NITs, IIITs, IISc, IIST, IISERs (menu crawl, 12 Dec 2026)
+- id: iit-bombay-staff
+  name: 'IIT Bombay – Staff vacancies'
+  group: academic
+  state: IN
+  url: 'https://www.iitb.ac.in/career/apply/staff'
+  render: true
+- id: iit-delhi-ird-projects
+  name: 'IIT Delhi – IRD project positions (Jobs@IRD)'
+  kind: iitd_projects
+  group: academic
+  state: IN
+  url: 'https://ird.iitd.ac.in/api/project-positions'
+- id: iit-hyderabad-careers-portal
+  name: 'IIT Hyderabad – Careers portal (contract, project and regular staff)'
+  kind: iith_jobs
+  group: academic
+  state: IN
+  url: 'https://careers.iith.ac.in/api/v1/jobs/search/?sort=created&open_only=true&page=1&page_size=100&format=json'
+- id: iit-kanpur-recruitment
+  name: 'IIT Kanpur – Administrative and technical cadre vacancies'
+  group: academic
+  state: IN
+  url: 'https://www.iitk.ac.in/recruitment'
+- id: iit-kanpur-dord-technical-staff
+  name: 'IIT Kanpur – Project technical staff (DoRD)'
+  group: academic
+  state: IN
+  url: 'https://www.iitk.ac.in/dord/technical-staff'
+- id: iit-kanpur-dord-administrative-staff
+  name: 'IIT Kanpur – Project administrative staff (DoRD)'
+  group: academic
+  state: IN
+  url: 'https://www.iitk.ac.in/dord/administrative-staff'
+- id: iit-kharagpur-outsource-manpower
+  name: 'IIT Kharagpur – SRIC outsourced manpower'
+  group: academic
+  state: IN
+  url: 'https://erp.iitkgp.ac.in/SRICStaffRecruitment2/advertisementOfOutsourceManpower.htm'
+  render: true
+- id: iit-madras-staff-portal
+  name: 'IIT Madras – Staff (non-teaching) recruitment portal'
+  group: academic
+  state: IN
+  url: 'https://recruit.iitm.ac.in/'
+- id: iit-guwahati-rnd-projects
+  name: 'IIT Guwahati – R&D project positions'
+  group: academic
+  state: IN
+  url: 'https://www.iitg.ac.in/iitg_reqr?ct=RzNJNURKa005enFYa3RJWWtvM2cvQT09'
+- id: iit-guwahati-iisi-projects
+  name: 'IIT Guwahati – Industrial Interactions (II&SI) project positions'
+  group: academic
+  state: IN
+  url: 'https://www.iitg.ac.in/iitg_reqr?ct=ZHBsTmd0Y0VWdkJTRzU0ZU92bHAwdz09'
+- id: iit-guwahati-academic-projects
+  name: 'IIT Guwahati – Academic Affairs project positions'
+  group: academic
+  state: IN
+  url: 'https://www.iitg.ac.in/iitg_reqr?ct=QkMvZU9OcnBMZndnVkRQYkJVbXNkUT09'
+- id: iit-guwahati-other-projects
+  name: 'IIT Guwahati – Project positions in other sections'
+  group: academic
+  state: IN
+  url: 'https://www.iitg.ac.in/iitg_reqr?ct=RnR2a2o5MVExaWYwamRyZmhmSWQyUT09'
+- id: iit-roorkee-non-teaching
+  name: 'IIT Roorkee – Non-teaching jobs'
+  group: academic
+  state: IN
+  url: 'https://iitr.ac.in/Careers/Other job openings/Non-Teaching Jobs.html'
+- id: iit-ropar-project-positions
+  name: 'IIT Ropar – Project and contract positions'
+  group: academic
+  state: IN
+  url: 'https://www.iitrpr.ac.in/project-positions'
+  render: true
+- id: iit-indore-non-teaching
+  name: 'IIT Indore – Non-teaching (permanent, contractual, outsourced, walk-in)'
+  group: academic
+  state: IN
+  url: 'https://www.iiti.ac.in/careers/non_teaching'
+  selector: '.job-card a[href*="/uploads/"]'
+  sections: .job-card
+- id: iit-indore-research-positions
+  name: 'IIT Indore – Research positions (RA, JRF, SRF)'
+  group: academic
+  state: IN
+  url: 'https://www.iiti.ac.in/careers/jrf_srf_positions'
+  selector: '.job-card a[href*="/uploads/"]'
+  sections: .job-card
+- id: iit-bhu-staff-positions
+  name: 'IIT (BHU) – Staff positions (non-faculty)'
+  group: academic
+  state: IN
+  url: 'https://www.iitbhu.ac.in/recruitment_nf'
+- id: iit-palakkad-current-openings
+  name: 'IIT Palakkad – Staff recruitment portal openings'
+  group: academic
+  state: IN
+  url: 'https://joinus.iitpkd.ac.in/forms-by-program/CurrentOpenings'
+- id: iit-dharwad-announcements
+  name: 'IIT Dharwad – Recruitment announcements'
+  group: academic
+  state: IN
+  url: 'https://www.iitdh.ac.in/announcement'
+- id: nit-surathkal-announcements
+  name: 'NIT Karnataka Surathkal – Announcements (JRF, project and contract staff)'
+  group: academic
+  state: IN
+  url: 'https://www.nitk.ac.in/announcements'
+  filter_jobs: true
+  selector: 'table tbody tr:nth-child(-n+80)'   # newest first; the page keeps ~1,300 old notices
+- id: manit-contractual
+  name: 'MANIT Bhopal – Contractual positions'
+  group: academic
+  state: IN
+  url: 'https://www.manit.ac.in/content/contractual-positions'
+  runner: local
+- id: mnnit-non-faculty
+  name: 'MNNIT Allahabad – Non-faculty positions'
+  group: academic
+  state: IN
+  url: 'https://www.mnnit.ac.in/index.php/non-faculty-positions'
+- id: nit-kurukshetra-jobs
+  name: 'NIT Kurukshetra – Jobs (contract, project and regular)'
+  group: academic
+  state: IN
+  url: 'https://nitkkr.ac.in/jobs-nit-kkr/'
+- id: nit-raipur-nt-portal
+  name: 'NIT Raipur – Non-teaching application portal'
+  group: academic
+  state: CG
+  url: 'https://recruitment-nt.nitrr.ac.in/'
+- id: nit-uttarakhand-nt-portal
+  name: 'NIT Uttarakhand – Non-teaching recruitment portal'
+  group: academic
+  state: IN
+  url: 'https://recruitment-nt.nituk.ac.in/'
+- id: iiit-bangalore-staff
+  name: 'IIIT Bangalore – Staff openings'
+  group: academic
+  state: IN
+  url: 'https://www.iiitb.ac.in/staff-openings'
+- id: iiit-bangalore-other
+  name: 'IIIT Bangalore – Other openings'
+  group: academic
+  state: IN
+  url: 'https://www.iiitb.ac.in/other-openings'
+- id: iiit-delhi-careers
+  name: 'IIIT Delhi – Jobs @ IIITD (all categories)'
+  group: academic
+  state: IN
+  url: 'https://iiitd.ac.in/careers/'
+- id: iiit-delhi-ra
+  name: 'IIIT Delhi – Research assistants and trainees'
+  group: academic
+  state: IN
+  url: 'https://iiitd.ac.in/careers/ra'
+- id: iiitdm-kurnool-careers
+  name: 'IIITDM Kurnool – Career opportunities'
+  group: academic
+  state: IN
+  url: 'https://iiitk.ac.in/Career-Opportunities/page'
+- id: iiitdm-kurnool-contract-staff
+  name: 'IIITDM Kurnool – Staff on contract'
+  group: academic
+  state: IN
+  url: 'https://iiitk.ac.in/Recruitment-of-Staff-(On-Contractual)/page'
+- id: iiit-sricity-staff
+  name: 'IIIT Sri City – Staff (non-teaching, outsourced)'
+  group: academic
+  state: IN
+  url: 'https://iiits.ac.in/careersiiits/staff/'
+- id: iiit-raichur-aria
+  name: 'IIIT Raichur – ARIA / Centre of Excellence in AI careers'
+  group: academic
+  state: IN
+  url: 'https://aria.iiitr.ac.in/careers'
+  render: true
+- id: iiit-kottayam-career
+  name: 'IIIT Kottayam – Careers'
+  group: academic
+  state: IN
+  url: 'https://iiitkottayam.ac.in/#!career'
+  render: true
+- id: iisc-contractual
+  name: 'IISc Bangalore – Contractual positions'
+  group: academic
+  state: IN
+  url: 'https://iisc.ac.in/careers/contractual-positions/'
+- id: iisc-regular
+  name: 'IISc Bangalore – Regular and deputation posts'
+  group: academic
+  state: IN
+  url: 'https://iisc.ac.in/careers/regular-positions/'
+- id: iisc-serc
+  name: 'IISc Bangalore – Supercomputer centre (SERC) opportunities'
+  group: academic
+  state: IN
+  url: 'https://www.serc.iisc.ac.in/opportunities/'
+- id: iisc-cense
+  name: 'IISc Bangalore – CeNSE opportunities'
+  group: academic
+  state: IN
+  url: 'https://www.cense.iisc.ac.in/opportunities/'
+- id: iist-portal-non-teaching
+  name: 'IIST – Recruitment portal: non-teaching'
+  group: academic
+  state: IN
+  url: 'https://opportunity.iist.ac.in/non-teaching-positions'
+- id: iist-portal-administrative
+  name: 'IIST – Recruitment portal: administrative'
+  group: academic
+  state: IN
+  url: 'https://opportunity.iist.ac.in/administrative-positions'
+- id: iist-portal-projects
+  name: 'IIST – Recruitment portal: project positions'
+  group: academic
+  state: IN
+  url: 'https://opportunity.iist.ac.in/research/project-positions'
+- id: iiser-kolkata-jobs
+  name: 'IISER Kolkata – Non-teaching and project job adverts'
+  group: academic
+  state: IN
+  url: 'https://apply.iiserkol.ac.in/jobs/'
+- id: iiser-bhopal-outsource
+  name: 'IISER Bhopal – Outsourced positions'
+  group: academic
+  state: IN
+  url: 'https://www.iiserb.ac.in/careers/outsource'
+- id: iiser-mohali-project-portal
+  name: 'IISER Mohali – Notice portal: project openings'
+  group: academic
+  state: IN
+  url: 'https://web.iisermohali.ac.in/noticeportal/iiserm-project-openings'
+- id: iiser-mohali-nt-portal
+  name: 'IISER Mohali – Notice portal: non-teaching'
+  group: academic
+  state: IN
+  url: 'https://web.iisermohali.ac.in/noticeportal/non-teaching-positions'
+- id: iiest-notices-employment
+  name: 'IIEST Shibpur – Employment notices'
+  group: academic
+  state: IN
+  url: 'https://www.iiests.ac.in/IIEST/Notices/?type=Employment'
+- id: spa-delhi-contract
+  name: 'SPA Delhi – Contract positions'
+  group: academic
+  state: IN
+  url: 'https://www.spa.ac.in/en/careers/contract-positions'
+- id: spa-delhi-recruitment-notices
+  name: 'SPA Delhi – Recruitment notices'
+  group: academic
+  state: IN
+  url: 'https://www.spa.ac.in/en/careers/recruitment-notice'
+- id: nerist-non-teaching
+  name: 'NERIST – Non-teaching recruitment'
+  group: academic
+  state: IN
+  url: 'https://nerist.ac.in/recruitment-notification/non-teaching/'
+- id: nerist-project-staff
+  name: 'NERIST – Project and temporary staff'
+  group: academic
+  state: IN
+  url: 'https://nerist.ac.in/recruitment-notification/project-temporary-staff/'
+# ---- (end of that crawl)
 - id: nit-durgapur-nt-portal
   name: NIT Durgapur – Non-teaching recruitment portal
   group: academic

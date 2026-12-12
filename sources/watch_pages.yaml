@@ -1763,6 +1763,19 @@
   state: IN
   url: https://nitc.ac.in/contract-adhoc-recruitment-project-staff
   job_links: 5
+- id: nit-calicut-contract-non-faculty
+  name: NIT Calicut – Contract non-faculty staff (Computer Centre / Centre for Digital Infrastructure and Automation web developers etc.)
+  group: academic
+  state: IN
+  url: https://nitc.ac.in/contract-adhoc-recruitment-non-faculty
+  selector: 'a[href*="/recruitments/"]'
+  note: applications go through recruit.nitc.ac.in (login portal); the adverts are listed here
+- id: nit-calicut-non-faculty-regular
+  name: NIT Calicut – Regular non-faculty recruitment
+  group: academic
+  state: IN
+  url: https://nitc.ac.in/non-faculty-recruitments
+  selector: 'a[href*="/recruitments/"]'
 - id: nit-durgapur-nt-portal
   name: NIT Durgapur – Non-teaching recruitment portal
   group: academic

@@ -1,7 +1,15 @@
 # Job Radar
 
-A personal alert system for government, PSU and academic job notices — including the
-ones that only ever appear on a district website.
+Government, PSU, bank, teaching and research job notices in one place, including the
+ones that only ever appear on a district website. Free, no sign-up, no ads.
+
+**Looking for a job? Open https://saurabh-8816.github.io/job-radar/** and pick your field,
+qualification and place. It installs on a phone like an app. Your choices, saved jobs and
+applications stay on your phone. It is not a government site: always check the official
+advert before you apply or pay a fee.
+
+The rest of this page is for running your own copy, which can also send you instant
+Telegram alerts for one profile.
 
 Every hour it reads all 33 Chhattisgarh district recruitment pages, CG Vyapam, CGPSC
 and other state bodies, central recruiters (UPSC, SSC, ISRO, DRDO, C-DAC, NIELIT…),

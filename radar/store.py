@@ -67,6 +67,8 @@ class Store:
             self.db.execute("ALTER TABLE sources ADD COLUMN cloud_fail_streak INTEGER DEFAULT 0")
         if "laptop_run" not in cols:
             self.db.execute("ALTER TABLE sources ADD COLUMN laptop_run TEXT")
+        if "tags" not in {r["name"] for r in self.db.execute("PRAGMA table_info(items)")}:
+            self.db.execute("ALTER TABLE items ADD COLUMN tags TEXT")   # audience.tags, kept between runs
 
     def close(self):
         self.db.commit()
@@ -303,6 +305,9 @@ class Store:
                  AND user_status NOT IN ('hidden','applied')
                  AND deadline BETWEEN ? AND ?
                ORDER BY deadline ASC, tier ASC""", (today_iso, until_iso)).fetchall()
+
+    def save_tags(self, item_id: int, tags: str) -> None:
+        self.db.execute("UPDATE items SET tags=? WHERE id=?", (tags, item_id))
 
     def set_user_status(self, item_id: int, status: str) -> bool:
         cur = self.db.execute("UPDATE items SET user_status=? WHERE id=?", (status, item_id))

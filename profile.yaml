@@ -138,7 +138,7 @@ tier_a:
     - re:\bdata\s*entry\b
     - re:\bcomputer\s+(operator|programmer|assistant|instructor|teacher|science|applications?|engineer|faculty)\b
     - re:\b(m|b)\.?\s?c\.?\s?a\.?\b
-    # Saurabh treats all of these as one qualification: BCA, B.Sc IT/CS, MCA, M.Sc IT/CS,
+    # All of these count as one qualification: BCA, B.Sc IT/CS, MCA, M.Sc IT/CS,
     # B.Tech/M.Tech CSE/IT, B.E./M.E. CS, Bachelor's/Master's in Computer Science or
     # Computer Applications. Any of them anywhere in an advert is a match.
     # "(in|-)?" covers "B.Tech in IT", "M.Sc.-IT"; "\(?" covers "B.Sc. (IT)".

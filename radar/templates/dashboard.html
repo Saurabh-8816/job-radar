@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Job Radar</title>
-<meta name="description" content="Govt, PSU and research jobs that match your profile.">
+<meta name="description" content="Government, PSU, bank, teaching and research job notices from official sites, in one place. Free, no sign-up.">
+<meta property="og:title" content="Job Radar: government job notices in one place">
+<meta property="og:description" content="Pick your field and qualification, see what's open and when it closes. Free, no sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="__SITE__">
+<meta property="og:image" content="__SITE__icon-512.png">
+<meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#0c2340">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon-32.png" sizes="32x32">
@@ -106,7 +112,7 @@ main { max-width: 820px; margin: 0 auto; padding: 12px 16px calc(env(safe-area-i
 .banner b { color: var(--accent); }
 .banner button { margin-left: auto; border: 0; background: transparent; color: var(--muted); font-size: 13px; }
 .count { color: var(--muted); font-size: 13px; margin: 2px 2px 8px; }
-/* "your application" pins: notices of a recruitment the user applied to */
+/* pins: new notices about jobs marked "Applied" on this phone */
 .pins { display: grid; gap: 8px; margin-bottom: 12px; }
 .pin {
   border: 2px solid var(--hot); background: var(--hot-soft); border-radius: 12px; padding: 10px 12px; font-size: 14px;
@@ -163,7 +169,27 @@ details .docs a { color: var(--accent); }
 .empty { text-align: center; color: var(--muted); padding: 40px 12px; }
 .more { width: 100%; margin-top: 10px; justify-content: center; }
 
-/* sources page */
+/* first visit: what are you looking for */
+.setup { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow); }
+.setup h2, .about h2 { font-size: 17px; margin: 0 0 4px; }
+.setup p { margin: 0 0 10px; color: var(--muted); font-size: 13.5px; }
+.setup h3 { font-size: 14px; margin: 14px 0 8px; }
+.picks { display: flex; flex-wrap: wrap; gap: 7px; }
+.pick { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; min-height: 38px; padding: 0 13px; font-size: 13.5px; }
+.pick[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 600; }
+.setup select { width: 100%; height: 42px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 0 10px; font-size: 16px; }
+.setup .go { display: flex; gap: 8px; margin-top: 16px; }
+.primary { background: var(--accent); color: var(--on-accent); border: 0; border-radius: 11px; min-height: 44px; padding: 0 18px; font-weight: 650; font-size: 15px; }
+.choices { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 13.5px; color: var(--muted); margin: 0 2px 10px; }
+.choices button { flex: none; border: 1px solid var(--line); background: var(--surface); border-radius: 9px; min-height: 34px; padding: 0 11px; font-size: 13px; font-weight: 600; }
+.foot { color: var(--muted); font-size: 12.5px; text-align: center; margin: 18px 8px 4px; }
+.chip.only { background: var(--warm-soft); color: var(--warm); }
+
+/* about page */
+.about { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; font-size: 14.5px; }
+.about ul { margin: 6px 0 0; padding-left: 20px; }
+.about li { margin: 5px 0; }
+.about .go { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
 .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
 .stat b { display: block; font-size: 22px; }
@@ -204,7 +230,8 @@ details .docs a { color: var(--accent); }
       <button class="btn" id="filter-btn" aria-expanded="false" aria-controls="sheet">Filters</button>
     </div>
     <div class="sheet" id="sheet">
-      <label>Area <select id="area"><option value="">All areas</option></select></label>
+      <label>Field <select id="field"><option value="">All fields</option></select></label>
+      <label>Employer type <select id="area"><option value="">All types</option></select></label>
       <label>State <select id="state"><option value="">All states</option></select></label>
       <label>Closing within <select id="within">
         <option value="">Any time</option><option value="3">3 days</option><option value="7">7 days</option>
@@ -215,9 +242,11 @@ details .docs a { color: var(--accent); }
       <button class="btn reset" id="reset">Reset filters</button>
     </div>
     <div class="pins" id="pins" hidden></div>
+    <div id="me"></div>
     <div class="banner" id="banner" hidden></div>
     <div class="count" id="count" aria-live="polite"></div>
     <div class="list" id="list"></div>
+    <p class="foot">Free and unofficial. Last dates and qualifications are read by a program and can be wrong: check the official advert before you apply or pay any fee.</p>
   </div>
   <div id="sources-view" hidden></div>
 </main>
@@ -235,6 +264,18 @@ const store = {
   set(k, v) { try { localStorage.setItem("jr-" + k, JSON.stringify(v)); } catch (e) {} },
 };
 
+// Items are sent without their empty fields, and share one list of employers.
+const AREA_IT = "Corporate";
+function unpack(i) {
+  const [source, st, area, district, page] = DATA.sources[i.s] || ["", "", "Other", "", ""];
+  return Object.assign({source, state: st, area, district, desc: "", docs: [], f: [], b: [], matched: [], why: [], q: 0, at: "", deadline: null},
+    i, {page: i.page || page, url: i.url || i.page || page});
+}
+DATA.items = DATA.items.map(unpack);
+// Saved and applied jobs stay on the phone even after they leave the list.
+const kept = store.get("kept", {});
+{ const ids = new Set(DATA.items.map((i) => i.id)); for (const k of Object.values(kept)) if (!ids.has(k.id)) DATA.items.push(k); }
+
 // ---- dates (India time) ----------------------------------------------------
 const today = new Date(new Date().toLocaleString("en-US", {timeZone: "Asia/Kolkata"}));
 today.setHours(0, 0, 0, 0);
@@ -248,50 +289,107 @@ function ago(iso) {
   return h < 24 ? h + " h ago" : Math.round(h / 24) + " d ago";
 }
 
-// ---- my status: phone first, synced to the bot by a Telegram link ----------
+// ---- this visitor: choices, saved and applied jobs. Kept on the phone only. --
+// me: {fields, level, place}. "classic" is how the app worked before it had choices; phones
+// that used it then keep that view, their Telegram sync and their followed recruitment.
+let me = store.get("me", null);
+if (!store.get("v", 0)) {
+  if (store.get("last-visit", null)) { me = {classic: true, fields: ["it"], level: 0, place: ""}; store.set("me", me); store.set("sync", true); }
+  store.set("v", 2);
+}
+let editing = false;
+const syncs = params_().get("sync") === "1" ? (store.set("sync", true), true) : store.get("sync", false);
+function params_() { return new URLSearchParams(location.search); }
+
 const local = store.get("status", {});              // id -> "starred" | "applied" | "hidden" | ""
-const statusOf = (i) => (i.id in local ? local[i.id] : i.status) || "";
+const appliedAt = store.get("applied-at", {});      // id -> when it was marked applied
+const statusOf = (i) => local[i.id] || "";
 const VERB = {starred: "star", applied: "applied", hidden: "hide", "": "unhide"};
 function setStatus(i, status) {
   local[i.id] = status;
   store.set("status", local);
+  if (status === "applied") appliedAt[i.id] = DATA.updated; else delete appliedAt[i.id];
+  store.set("applied-at", appliedAt);
+  if (status === "applied" || status === "starred") kept[i.id] = i; else delete kept[i.id];
+  store.set("kept", kept);
   const said = {starred: "Saved", applied: "Marked applied", hidden: "Hidden", "": "Cleared"}[status];
-  toast(`${said} on this phone.`, DATA.bot ? {
+  toast(`${said} on this phone.`, syncs && DATA.bot ? {
     label: "Sync to bot", href: `https://t.me/${DATA.bot}?start=${VERB[status]}_${i.id}`,
   } : null, status === "hidden" ? {label: "Undo", run: () => setStatus(i, "")} : null);
   render();
 }
 
+// How well a notice fits the choices: 2 = the post is in a chosen field, 1 = only the advert's
+// text mentions it, 0 = no.
+function fieldFit(i) {
+  if (!me || !me.fields.length) return 2;
+  if (me.fields.some((f) => i.f.includes(f))) return 2;
+  if (!me.fields.some((f) => i.b.includes(f))) return 0;
+  return !i.f.length && i.b.length <= 3 ? 2 : 1;
+}
+const suits = (i) => !me || ((!me.level || !i.q || i.q <= me.level) && (!me.place || !i.state || i.state === "IN" || i.state === me.place));
+const anyone = (i) => i.open && !i.only;            // an opening that isn't only for serving or retired staff
+
+// Everything about the jobs marked applied: the job itself, every notice of a recruitment
+// that is followed as one, and later results and date changes from the same employer.
+const COMMON = new Set("recruitment advertisement notification vacancy vacancies various posts notice application applications online contract contractual basis regarding result results interview candidates selection engagement position positions temporary project walk department institute national india indian office apply under purely dated".split(" "));
+const words = (t) => new Set((t.toLowerCase().match(/[\p{L}\p{M}\d]+/gu) || []).filter((w) => w.length > 4 && !COMMON.has(w) && !/^20\d\d$/.test(w)));
+let mine = new Map();                               // id -> from when its notices count as news
+function findMine() {
+  mine = new Map();
+  const applied = DATA.items.filter((i) => statusOf(i) === "applied");
+  const recFrom = me && me.classic ? "" : applied.filter((i) => i.rec).map((i) => appliedAt[i.id] || "").sort()[0];
+  for (const i of DATA.items) if (i.rec && recFrom !== undefined) mine.set(i.id, recFrom);
+  for (const a of applied) {
+    if (!mine.has(a.id)) mine.set(a.id, "9");
+    if (a.rec || a.area === "Job portals") continue;
+    const from = appliedAt[a.id] || "", w = words(a.title);
+    for (const i of DATA.items) if (i.upd && i.source === a.source && i.at > from && !mine.has(i.id) && [...words(i.title)].some((x) => w.has(x))) mine.set(i.id, from);
+  }
+}
+
 // ---- "new since your last visit" -------------------------------------------
 const lastVisit = store.get("last-visit", null);
 const isNew = (i) => lastVisit && i.at > lastVisit;
-addEventListener("pagehide", () => store.set("last-visit", DATA.updated));
+let forgetting = false;
+addEventListener("pagehide", () => { if (!forgetting) store.set("last-visit", DATA.updated); });
 
 // ---- views -----------------------------------------------------------------
 const open = (i) => i.deadline === null || daysLeft(i.deadline) >= 0;
 const live = (i) => statusOf(i) !== "hidden";
-const govt = (i) => i.area !== "Corporate";   // company openings live in their own tab
+const govt = (i) => i.area !== AREA_IT;       // company openings live in their own tab
+const classic = () => me && me.classic;
+const recent = (i) => (Date.now() - new Date(i.at)) / 864e5 < 10;
+const forYou = (i) => classic() ? i.tier === "A" && !i.upd
+  : anyone(i) && suits(i) && fieldFit(i) === 2 && (i.deadline || recent(i));
+const maybe = (i) => classic() ? i.tier === "B" && !i.upd && i.open
+  : anyone(i) && suits(i) && !forYou(i) && (fieldFit(i) > 0 || (i.deadline && !i.f.length && !i.b.length));
 const VIEWS = [
-  {id: "mine", label: "📌 My applications", test: (i) => !!i.track, sort: "new", allClosed: true,
-   empty: "Nothing yet. Every notice about a recruitment you applied to (admit card, exam date, answer key, result) lands here and on Telegram instantly."},
-  {id: "foryou", label: "For you", test: (i) => i.tier === "A" && i.kind === "new" && live(i) && govt(i), sort: "deadline",
-   empty: "No open matches right now. New ones arrive on Telegram the moment they're found."},
-  {id: "closing", label: "Closing soon", test: (i) => govt(i) && i.kind === "new" && i.tier !== "C" && i.deadline && daysLeft(i.deadline) >= 0 && daysLeft(i.deadline) <= 7 && live(i) && statusOf(i) !== "applied", sort: "deadline",
-   empty: "Nothing you might want closes in the next 7 days."},
-  {id: "maybe", label: "Worth a look", test: (i) => i.tier === "B" && i.kind === "new" && live(i) && govt(i), sort: "new",
-   empty: "Nothing here. These are posts that might fit: any-graduate jobs, unclear fields, unreadable adverts."},
-  {id: "updates", label: "Updates", test: (i) => i.kind === "update" && i.tier !== "C" && live(i) && govt(i), sort: "new",
+  {id: "mine", label: "📌 My applications", test: (i) => mine.has(i.id), sort: "new", allClosed: true, show: () => mine.size,
+   empty: "Tap ✓ Applied on a job to keep it here."},
+  {id: "foryou", label: "For you", test: (i) => forYou(i) && live(i) && govt(i), sort: "deadline",
+   empty: "Nothing open for these choices right now. Look in Worth a look, or change your choices above."},
+  {id: "closing", label: "Closing soon", test: (i) => govt(i) && (forYou(i) || (maybe(i) && (classic() || fieldFit(i) > 0))) && i.deadline && daysLeft(i.deadline) >= 0 && daysLeft(i.deadline) <= 7 && live(i) && statusOf(i) !== "applied", sort: "deadline",
+   empty: "Nothing for your choices closes in the next 7 days."},
+  {id: "maybe", label: "Worth a look", test: (i) => maybe(i) && live(i) && govt(i), sort: "new",
+   note: "No last date was found, the field isn't clear, or only the advert's text mentions your field. Open the advert to check.",
+   empty: "Nothing here."},
+  {id: "updates", label: "Results & updates", test: (i) => i.upd && (classic() ? i.tier !== "C" : fieldFit(i) > 0 && suits(i)) && live(i) && govt(i), sort: "new",
    empty: "No results, merit lists or date changes."},
-  {id: "corporate", label: "🏢 Corporate", test: (i) => i.area === "Corporate" && live(i), sort: "fresher",
-   empty: "No openings at the Raipur IT companies right now. Fresher / junior roles also come on Telegram."},
+  {id: "corporate", label: "🏢 IT companies", test: (i) => i.area === AREA_IT && live(i), sort: "fresher", show: () => !me || !me.fields.length || me.fields.includes("it"),
+   note: "Fresher and junior IT roles at companies in and around Raipur and Bhilai.",
+   empty: "No fresher or junior openings at these companies right now."},
   {id: "saved", label: "Saved", test: (i) => ["starred", "applied"].includes(statusOf(i)), sort: "deadline", allClosed: true,
-   empty: "Tap ☆ Save on a job to keep it here. The bot reminds you 3 days and 1 day before it closes."},
-  {id: "all", label: "All", test: () => true, sort: "new", empty: "Nothing matches."},   // hidden ones too, to unhide
-  {id: "sources", label: "Sources"},
+   empty: "Tap ☆ Save on a job to keep it here. Tap its calendar button to be reminded of the last date."},
+  // Hidden ones too, to unhide. Links that don't read like a notice only turn up in a search.
+  {id: "all", label: "All", test: (i) => classic() || i.open || i.upd || i.deadline || $("q").value.trim() !== "", sort: "new", empty: "Nothing matches."},
+  {id: "sources", label: "About"},
 ];
+const shown = (v) => !v.show || v.show();
 const params = new URLSearchParams(location.search);
 const state = {view: params.get("tab") || store.get("view", "foryou"), shown: 60, ...store.get("filters", {})};
-if (!VIEWS.some((v) => v.id === state.view)) state.view = "foryou";
+findMine();
+if (!VIEWS.some((v) => v.id === state.view && shown(v))) state.view = "foryou";
 
 function counts() {
   const n = {};
@@ -300,7 +398,7 @@ function counts() {
 }
 function renderTabs() {
   const n = counts();
-  $("tabs").innerHTML = VIEWS.map((v) => `<button class="tab" role="tab" data-v="${v.id}" aria-selected="${state.view === v.id}">${v.label}${
+  $("tabs").innerHTML = VIEWS.filter(shown).map((v) => `<button class="tab" role="tab" data-v="${v.id}" aria-selected="${state.view === v.id}">${v.label}${
     v.id in n && v.id !== "all" ? `<span class="n">${n[v.id]}</span>` : ""}</button>`).join("");
   const sel = $("tabs").querySelector('[aria-selected="true"]');
   if (sel) $("tabs").scrollLeft = sel.offsetLeft - ($("tabs").clientWidth - sel.offsetWidth) / 2;
@@ -313,10 +411,18 @@ $("tabs").addEventListener("click", (e) => {
 });
 
 // ---- filters -----------------------------------------------------------------
-const FILTERS = ["area", "state", "within", "sort", "closed"];
-const fill = (sel, values) => values.forEach((v) => sel.insertAdjacentHTML("beforeend", `<option>${esc(v)}</option>`));
-fill($("area"), [...new Set(DATA.items.map((i) => i.area))].sort());
-fill($("state"), [...new Set(DATA.items.map((i) => i.state).filter((s) => s && s !== "IN"))].sort());
+const FILTERS = ["field", "area", "state", "within", "sort", "closed"];
+const STATES = {AN: "Andaman & Nicobar", AP: "Andhra Pradesh", AR: "Arunachal Pradesh", AS: "Assam", BR: "Bihar", CG: "Chhattisgarh", CH: "Chandigarh",
+  DL: "Delhi", GA: "Goa", GJ: "Gujarat", HP: "Himachal Pradesh", HR: "Haryana", JH: "Jharkhand", JK: "Jammu & Kashmir", KA: "Karnataka", KL: "Kerala",
+  LA: "Ladakh", MH: "Maharashtra", ML: "Meghalaya", MN: "Manipur", MP: "Madhya Pradesh", MZ: "Mizoram", NL: "Nagaland", OD: "Odisha", PB: "Punjab",
+  PY: "Puducherry", RJ: "Rajasthan", SK: "Sikkim", TG: "Telangana", TN: "Tamil Nadu", TR: "Tripura", UK: "Uttarakhand", UP: "Uttar Pradesh", WB: "West Bengal"};
+const stateName = (c) => STATES[c] || c;
+const stateCodes = [...new Set(DATA.items.map((i) => i.state).filter((s) => s && s !== "IN"))].sort((a, b) => stateName(a).localeCompare(stateName(b)));
+const option = (v, label) => `<option value="${esc(v)}">${esc(label)}</option>`;
+const fill = (sel, pairs) => sel.insertAdjacentHTML("beforeend", pairs.map(([v, l]) => option(v, l)).join(""));
+fill($("field"), Object.entries(DATA.fields));
+fill($("area"), [...new Set(DATA.items.map((i) => i.area))].sort().map((a) => [a, a]));
+fill($("state"), stateCodes.map((c) => [c, stateName(c)]));
 for (const f of FILTERS) {
   const el = $(f);
   if (state[f] !== undefined) el.type === "checkbox" ? (el.checked = state[f]) : (el.value = state[f]);
@@ -360,30 +466,33 @@ function calendarLink(i) {
 }
 function card(i) {
   const s = statusOf(i);
-  const place = [i.source, i.district && !String(i.source).includes(i.district) ? i.district : "", i.state && i.state !== "IN" ? i.state : ""]
+  const place = [i.source, i.district && !String(i.source).includes(i.district) ? i.district : "", i.state && i.state !== "IN" ? stateName(i.state) : ""]
     .filter(Boolean).join(" · ");
-  const evidence = i.reasons.filter((r) => r.startsWith("advert p."));
-  const why = i.reasons.filter((r) => !r.startsWith("advert p."));
+  const fit = !i.upd && !i.only && (classic() ? i.tier === "A" : me && me.fields.length && fieldFit(i) === 2 && suits(i));
+  const title = i.vague ? `${i.source}: ${i.title}` : i.title;
+  const terms = i.matched.length && (!me || !me.fields.length || me.fields.includes("it")) ? i.matched : [...i.f, ...i.b].slice(0, 3).map((f) => DATA.fields[f]);
   const docs = i.docs.map(([label, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label || "Document")}</a>`)
     .concat(i.url && i.url !== i.page && !i.docs.some(([, u]) => u === i.url)
       ? [`<a href="${esc(i.url)}" target="_blank" rel="noopener">Advert page</a>`] : [])
     .concat(`<a href="${esc(i.page)}" target="_blank" rel="noopener">Notice page</a>`);
-  return `<article class="card ${isNew(i) ? "is-new" : ""} ${i.track ? "tracked" : ""} ${s}" data-id="${i.id}">
+  return `<article class="card ${isNew(i) ? "is-new" : ""} ${mine.has(i.id) && s !== "applied" ? "tracked" : ""} ${s}" data-id="${i.id}">
     <div class="row">
       ${deadlineChip(i)}
       ${isNew(i) ? `<span class="chip new">New</span>` : ""}
-      ${i.track ? `<span class="chip trk">📌 Your application · ${esc(i.track)}</span>` : ""}
-      ${i.tier === "A" && !i.track ? `<span class="chip tA">${i.area === "Corporate" ? "Fresher / junior" : "Match"}</span>` : ""}
-      ${i.kind === "update" ? `<span class="chip upd">Update</span>` : ""}
+      ${mine.has(i.id) && s !== "applied" ? `<span class="chip trk">📌 About a job you applied for</span>` : ""}
+      ${i.only ? `<span class="chip only">${i.only === "retired" ? "Retired staff only" : "Serving govt staff only"}</span>` : ""}
+      ${fit && state.view !== "foryou" ? `<span class="chip tA">${i.area === AREA_IT ? "Fresher / junior" : "Your field"}</span>` : ""}
+      ${i.q && !i.upd ? `<span class="chip">🎓 From ${esc(DATA.levels[i.q])}</span>` : ""}
+      ${i.upd ? `<span class="chip upd">Update</span>` : ""}
       ${s === "applied" ? `<span class="chip st">Applied</span>` : ""}
     </div>
-    <div class="title"><a href="${esc(i.url || i.page)}" target="_blank" rel="noopener">${esc(i.title)}</a></div>
+    <div class="title"><a href="${esc(i.url || i.page)}" target="_blank" rel="noopener">${esc(title)}</a></div>
     <div class="org">${esc(place)}</div>
-    ${i.matched.length ? `<div class="terms">${i.matched.slice(0, 6).map((m) => `<span>${esc(m)}</span>`).join("")}</div>` : ""}
+    ${terms.length ? `<div class="terms">${terms.slice(0, 6).map((m) => `<span>${esc(m)}</span>`).join("")}</div>` : ""}
     <details>
-      <summary>Why it's here · documents</summary>
-      ${evidence.map((e) => `<p>📄 ${esc(e)}</p>`).join("")}
-      ${why.length ? `<p>${esc(why.join(" · "))}</p>` : ""}
+      <summary>Details and documents</summary>
+      ${i.why.map((e) => `<p>📄 ${esc(e)}</p>`).join("")}
+      ${i.q ? `<p>Lowest qualification found in the advert: ${esc(DATA.levels[i.q])}. Read by a program, so check it.</p>` : `<p>No qualification could be read. Check the advert.</p>`}
       ${i.desc ? `<p>${esc(i.desc)}</p>` : ""}
       <div class="docs">${docs.join("")}</div>
     </details>
@@ -394,7 +503,7 @@ function card(i) {
       <button class="act icon" data-do="share" aria-label="Share" title="Share">${ICON.share}</button>
       <button class="act icon" data-do="hidden" aria-label="${s === "hidden" ? "Unhide" : "Hide"}" title="${s === "hidden" ? "Unhide" : "Not interested"}">${s === "hidden" ? ICON.eye : ICON.hide}</button>
     </div>
-    <div class="id">#${i.id} · found ${esc(i.seen)}${i.doc === "ocr" ? " · scanned advert, read by OCR" : i.doc === "unreadable" ? " · advert unreadable, check it yourself" : ""}</div>
+    <div class="id">#${i.id} · found ${esc(i.at.slice(0, 10))}${i.doc === "ocr" ? " · scanned advert, read by OCR" : i.doc === "unreadable" ? " · advert unreadable, check it yourself" : ""}</div>
   </article>`;
 }
 $("list").addEventListener("click", async (e) => {
@@ -418,6 +527,7 @@ function rows(view) {
   let out = DATA.items.filter((i) =>
     view.test(i) &&
     (state.closed || view.allClosed || open(i)) &&
+    (!state.field || i.f.includes(state.field) || i.b.includes(state.field)) &&
     (!state.area || i.area === state.area) &&
     (!state.state || i.state === state.state) &&
     (!state.within || (i.deadline && daysLeft(i.deadline) >= 0 && daysLeft(i.deadline) <= +state.within)) &&
@@ -435,7 +545,41 @@ function rows(view) {
       });
   return out;
 }
+// The first-visit questions, or one line saying what was chosen.
+function renderMe(view) {
+  const box = $("me"), ask = view.id === "foryou" && (!me || editing);
+  if (!ask) {
+    const said = me && (me.classic ? "Computer / IT posts" : [me.fields.map((f) => DATA.fields[f]).join(", ") || "All fields",
+      me.level ? DATA.levels[me.level] : "", me.place ? stateName(me.place) + " + all-India posts" : ""].filter(Boolean).join(" · "));
+    box.innerHTML = ["foryou", "closing", "maybe", "updates"].includes(view.id) && me
+      ? `<div class="choices"><span>${esc(said)}</span><button id="me-edit">Change</button></div>` : "";
+    if ($("me-edit")) $("me-edit").onclick = () => { editing = true; state.view = "foryou"; render(); scrollTo({top: 0}); };
+    return;
+  }
+  const was = me || {fields: [], level: 0, place: ""}, picked = new Set(was.fields);
+  box.innerHTML = `<section class="setup" aria-label="Your choices">
+    <h2>What are you looking for?</h2>
+    <p>No sign-up. Your answers stay on this phone.</p>
+    <h3>Your field (pick one or more)</h3>
+    <div class="picks">${Object.entries(DATA.fields).map(([f, l]) => `<button class="pick" data-f="${f}" aria-pressed="${picked.has(f)}">${esc(l)}</button>`).join("")}</div>
+    <h3><label for="me-level">Your highest qualification</label></h3>
+    <select id="me-level">${option(0, "Any / not sure")}${Object.entries(DATA.levels).map(([n, l]) => option(n, l)).join("")}</select>
+    <h3><label for="me-place">Where</label></h3>
+    <select id="me-place">${option("", "Anywhere in India")}${stateCodes.map((c) => option(c, stateName(c) + " + all-India posts")).join("")}</select>
+    <div class="go"><button class="primary" id="me-go">Show my jobs</button>${me ? `<button class="btn" id="me-no">Cancel</button>` : `<button class="btn" id="me-no">Skip</button>`}</div>
+  </section>`;
+  $("me-level").value = was.level; $("me-place").value = was.place;
+  box.querySelector(".picks").onclick = (e) => {
+    const b = e.target.closest(".pick"); if (!b) return;
+    const on = !picked.has(b.dataset.f); on ? picked.add(b.dataset.f) : picked.delete(b.dataset.f);
+    b.setAttribute("aria-pressed", on);
+  };
+  const done = (m) => { if (m) { me = m; store.set("me", me); } editing = false; state.shown = 60; render(); scrollTo({top: 0}); };
+  $("me-go").onclick = () => done({fields: [...picked], level: +$("me-level").value, place: $("me-place").value});
+  $("me-no").onclick = () => done(me ? null : {fields: [], level: 0, place: ""});
+}
 function render() {
+  findMine();
   renderTabs();
   const view = VIEWS.find((v) => v.id === state.view);
   $("jobs-view").hidden = view.id === "sources";
@@ -443,44 +587,81 @@ function render() {
   if (view.id === "sources") return renderSources();
   $("filter-btn").innerHTML = "Filters" + (activeFilters() ? ` <span class="dot" aria-label="${activeFilters()} active"></span>` : "");
   renderPins();
+  renderMe(view);
   const list = rows(view);
   const fresh = lastVisit ? list.filter(isNew).length : 0;
   $("banner").hidden = !fresh;
   $("banner").innerHTML = fresh ? `<span><b>${fresh} new</b> since your last visit</span>` : "";
-  $("count").textContent = list.length ? `${list.length} ${list.length === 1 ? "job" : "jobs"}` : "";
+  const noun = ["all", "updates", "mine"].includes(view.id) ? ["notice", "notices"] : ["job", "jobs"];
+  $("count").textContent = (list.length ? `${list.length.toLocaleString("en-IN")} ${noun[list.length === 1 ? 0 : 1]}` : "") + (view.note && list.length ? `. ${view.note}` : "");
   $("list").innerHTML = list.length
     ? list.slice(0, state.shown).map(card).join("") + (list.length > state.shown ? `<button class="btn more" id="more">Show ${Math.min(60, list.length - state.shown)} more</button>` : "")
     : `<div class="empty">${esc(view.empty)}${activeFilters() || $("q").value ? "<br>Try clearing the search or filters." : ""}</div>`;
   const more = $("more");
   if (more) more.onclick = () => { state.shown += 60; render(); };
 }
-// Unread notices about recruitments the user applied to stay pinned on every tab until dismissed.
+// Unread notices about jobs marked applied stay on top of every tab until dismissed.
 function renderPins() {
   const seen = store.get("pins-seen", "");
-  const pins = DATA.items.filter((i) => i.pin && i.track && i.at > seen).sort((a, b) => b.at.localeCompare(a.at));
+  const news = (i) => mine.has(i.id) && i.at > seen && (mine.get(i.id) ? i.at > mine.get(i.id) : i.pin);
+  const pins = DATA.items.filter(news).sort((a, b) => b.at.localeCompare(a.at));
   $("pins").hidden = !pins.length;
-  $("pins").innerHTML = pins.slice(0, 5).map((i) => `<div class="pin">
-      <div class="k">📌 New on your application · ${esc(i.track)}</div>
-      <a href="${esc(i.url || i.page)}" target="_blank" rel="noopener">${esc(i.title)}</a>
+  $("pins").innerHTML = pins.slice(0, 3).map((i) => `<div class="pin">
+      <div class="k">📌 New about a job you applied for</div>
+      <a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title)}</a>
       <div class="meta">${esc(i.source)} · found ${esc(ago(i.at))}</div>
     </div>`).join("") + (pins.length ? `<div><button id="pins-ok">Got it, mark as seen</button>${
-      pins.length > 5 ? ` <span class="meta">+${pins.length - 5} more in 📌 My applications</span>` : ""}</div>` : "");
+      pins.length > 3 ? ` <span class="meta">+${pins.length - 3} more in 📌 My applications</span>` : ""}</div>` : "");
   const ok = $("pins-ok");
   if (ok) ok.onclick = () => { store.set("pins-seen", pins[0].at); render(); };
 }
 function renderSources() {
-  const h = DATA.health;
-  const relay = h.relay_last ? `Laptop relay: last check-in ${ago(h.relay_last)}.` : "The laptop relay hasn't checked in yet.";
+  const h = DATA.health, n = (x) => x.toLocaleString("en-IN");
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent);
   $("sources-view").innerHTML = `
+    <section class="about"><h2>How it works</h2>
+      <p>Job Radar reads the recruitment pages of over ${n(Math.floor(h.healthy / 100) * 100)} government offices, PSUs, banks, institutes and job portals through the day and lists what's new. It is free, has no ads and needs no sign-up.</p>
+      <ul>
+        <li><b>For you</b> follows the field, qualification and place you chose.</li>
+        <li><b>☆ Save</b> keeps a job. <b>✓ Applied</b> also brings you later results and date changes from that employer.</li>
+        <li>The calendar button adds the last date to Google Calendar, so your phone reminds you.</li>
+        <li>${ios ? "To install on iPhone: tap Share, then Add to Home Screen." : "To install: tap Install at the top, or your browser's menu, then Add to Home screen."}</li>
+      </ul>
+      <div class="go"><button class="primary" id="share-app">Share this app</button><button class="btn" id="forget">Clear my data on this phone</button></div>
+    </section>
+    <section class="about"><h2>Before you apply</h2>
+      <ul>
+        <li>This is not a government site. The official advert is what counts: open it and check the last date, age, category and qualification.</li>
+        <li>Pay fees only on the employer's own site. Job Radar never asks for money, documents or your phone number.</li>
+        <li>State and district posts often need that state's domicile certificate or language.</li>
+      </ul>
+    </section>
+    <section class="about"><h2>What it covers</h2>
+      <p>Central government, PSUs, banks and institutes across India. Chhattisgarh is covered best, with every district site. State posts elsewhere come mostly from job portals for Madhya Pradesh, Odisha, Maharashtra, Telangana and Delhi, so also check your own state's sites.</p>
+      <p>Your choices, saved jobs and applications are stored only in this browser. Clearing browser data removes them.</p>
+    </section>
     <div class="stats">
-      <div class="stat"><b>${h.total.toLocaleString("en-IN")}</b><span>sites watched</span></div>
-      <div class="stat"><b>${h.healthy.toLocaleString("en-IN")}</b><span>answered last check</span></div>
-      <div class="stat"><b>${h.failed.toLocaleString("en-IN")}</b><span>not reachable</span></div>
+      <div class="stat"><b>${n(h.total)}</b><span>sites watched</span></div>
+      <div class="stat"><b>${n(h.healthy)}</b><span>answered last check</span></div>
+      <div class="stat"><b>${n(h.failed)}</b><span>not reachable</span></div>
     </div>
-    <p class="note">${esc(relay)} Sites that refuse GitHub are fetched by your laptop, and every failure is retried automatically. Listed below: sites that failed 3 or more checks in a row, or changed their page layout.</p>
+    <p class="note">${h.relay_last ? `Some government sites block cloud servers. A second computer reads those; it last reported ${esc(ago(h.relay_last))}.` : ""}</p>
+    <details class="about"><summary>Sites having trouble now (${h.unhealthy.length})</summary>
+    <p class="note">New notices from these may be missing. Check them yourself if they matter to you.</p>
     <div class="list">${h.unhealthy.map((s) => `<div class="src">
       <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>
-      <div>${esc(s.problem)}</div></div>`).join("") || `<div class="empty">No site has failed 3 checks in a row.</div>`}</div>`;
+      <div>${esc(s.problem)}</div></div>`).join("") || `<div class="empty">None.</div>`}</div></details>`;
+  $("share-app").onclick = async () => {
+    const text = "Job Radar: government, PSU, bank and research job notices in one place. Free, no sign-up.";
+    if (navigator.share) { try { await navigator.share({title: "Job Radar", text, url: DATA.site}); } catch (err) {} }
+    else open_(`https://wa.me/?text=${encodeURIComponent(text + "\n" + DATA.site)}`);
+  };
+  $("forget").onclick = () => {
+    if (!confirm("Remove your choices, saved jobs and applications from this phone?")) return;
+    forgetting = true;
+    for (const k of Object.keys(localStorage)) if (k.startsWith("jr-")) localStorage.removeItem(k);
+    location.href = location.pathname;
+  };
 }
 
 // ---- toast -------------------------------------------------------------------
@@ -495,7 +676,7 @@ function toast(text, link, action) {
 }
 
 // ---- app shell: install, offline, background refresh ------------------------
-for (const i of DATA.items) i.search = [i.title, i.desc, i.source, i.district, i.state, i.area, i.matched.join(" ")].join(" ").toLowerCase();
+for (const i of DATA.items) i.search = [i.title, i.desc, i.source, i.district, stateName(i.state), i.area, i.matched.join(" "), i.f.map((f) => DATA.fields[f]).join(" ")].join(" ").toLowerCase();
 $("updated").textContent = "Updated " + ago(DATA.updated);
 setInterval(() => ($("updated").textContent = "Updated " + ago(DATA.updated)), 60000);
 const net = () => ($("offline").hidden = navigator.onLine);

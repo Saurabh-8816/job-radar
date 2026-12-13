@@ -33,7 +33,9 @@ def test_app_page_has_data_and_install_files(tmp_path, monkeypatch):
     data = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S).group(1))
     assert data["bot"] == "my_radar_bot"
     item = data["items"][0]
-    assert item["id"] == row_id and item["tier"] == "A" and item["area"] == "CG districts" and item["at"]
+    assert item["id"] == row_id and item["tier"] == "A" and item["at"] and item["open"] == 1
+    assert item["f"] == ["it"] and data["fields"]["it"] and data["sources"][item["s"]][2] == "CG districts"
+    assert "__SITE__" not in html and "__DATA__" not in html
     assert data["health"]["total"] == 1
     for name in ("manifest.webmanifest", "sw.js", "icon-192.png", "icon-512.png", "icon-maskable-512.png"):
         assert (tmp_path / "site" / name).exists(), name
@@ -59,13 +61,42 @@ def test_app_sync_links_work_as_bot_commands():
     assert commands._CMD.match("/start") is None
 
 
-def test_tracked_recruitment_gets_its_own_tab_and_pins(tmp_path, monkeypatch):
+def _data(html):
+    return json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S).group(1))
+
+
+def test_the_public_page_says_nothing_about_the_owner(tmp_path, monkeypatch):
+    """Anyone can open the page: no saved/applied/hidden jobs, no applications, no profile reasons."""
     monkeypatch.setattr(dashboard, "today_ist", lambda: TODAY)
     store, row_id = _store(tmp_path)
     src_id = store.db.execute("SELECT source_id FROM items WHERE id=?", (row_id,)).fetchone()[0]
-    monkeypatch.setattr(dashboard, "_tracked", lambda: {src_id: ("CSPC 2026 DEO", re.compile("Programmer"))})
-    store.db.execute("UPDATE items SET reasons=? WHERE id=?", (json.dumps(["your application: CSPC 2026 DEO"]), row_id))
+    monkeypatch.setattr(dashboard, "_tracked", lambda: {src_id: re.compile("Programmer")})
+    store.db.execute("UPDATE items SET reasons=? WHERE id=?",
+                     (json.dumps(["your application: CSPC 2026 DEO", "other-domain post", "advert p.2: …MCA…"]), row_id))
+    store.set_user_status(row_id, "applied")
     html = dashboard.build(store, tmp_path / "site").read_text(encoding="utf-8")
-    item = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S).group(1))["items"][0]
-    assert item["track"] == "CSPC 2026 DEO" and item["pin"] is True
-    assert 'id="pins"' in html and "My applications" in html
+    item = _data(html)["items"][0]
+    assert item["rec"] == 1 and item["pin"] == 1          # the recruitment can still be followed as one
+    assert item["why"] == ["advert p.2: …MCA…"]
+    assert "status" not in item and "reasons" not in item
+    for private in ("CSPC 2026 DEO", "your application", "your profile", "your laptop"):
+        assert private not in html, private
+
+
+def test_a_notice_whose_link_changes_daily_is_listed_once(tmp_path, monkeypatch):
+    monkeypatch.setattr(dashboard, "today_ist", lambda: TODAY)
+    store, row_id = _store(tmp_path)
+    src = store.db.execute("SELECT source_id, notice_url FROM items WHERE id=?", (row_id,)).fetchone()
+    again = store.insert_item(Item(source_id=src[0], title="Recruitment of  Assistant Programmer", url="https://x/ap.pdf?t=2",
+                                   notice_url=src[1], end_date="2026-11-10"), baseline=False)
+    store.save_verdict(again, Verdict("new", "A", [], [], "2026-11-10"))
+    items = _data(dashboard.build(store, tmp_path / "site").read_text(encoding="utf-8"))["items"]
+    assert [i["id"] for i in items] == [row_id]
+
+
+def test_tags_are_worked_out_once(tmp_path, monkeypatch):
+    monkeypatch.setattr(dashboard, "today_ist", lambda: TODAY)
+    store, row_id = _store(tmp_path)
+    dashboard.build(store, tmp_path / "site")
+    monkeypatch.setattr(dashboard.audience, "tags", lambda *a: (_ for _ in ()).throw(AssertionError("read again")))
+    assert _data(dashboard.build(store, tmp_path / "site").read_text(encoding="utf-8"))["items"][0]["f"] == ["it"]

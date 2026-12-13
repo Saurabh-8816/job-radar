@@ -12,6 +12,17 @@
 <meta property="og:image" content="__SITE__icon-512.png">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#0c2340">
+<script>
+// The owner's phone had this address before there were two spaces: send it to its own one.
+// Any phone that starts here stays here.
+try {
+  const q = new URLSearchParams(location.search);
+  if (q.get("space") === "new") sessionStorage.setItem("jobs-visit", "1");
+  if (localStorage.getItem("jr-last-visit") && !localStorage.getItem("jobs-home") && !sessionStorage.getItem("jobs-visit"))
+    location.replace("me/" + location.search);
+  else if (!localStorage.getItem("jr-last-visit")) localStorage.setItem("jobs-home", "1");
+} catch (e) {}
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -217,6 +228,7 @@ details .docs a { color: var(--accent); }
     <img class="logo" src="icon-192.png" alt="">
     <h1>Job Radar</h1>
     <span class="pill off" id="offline" hidden>Offline</span>
+    <a class="install" id="my-space" href="me/" style="text-decoration:none" hidden>My space</a>
     <button class="install" id="install" hidden>Install</button>
     <span class="updated" id="updated"></span>
   </div>
@@ -260,8 +272,8 @@ const DATA = JSON.parse(document.getElementById("data").textContent);
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const store = {
-  get(k, d) { try { const v = localStorage.getItem("jr-" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem("jr-" + k, JSON.stringify(v)); } catch (e) {} },
+  get(k, d) { try { const v = localStorage.getItem("jobs-" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("jobs-" + k, JSON.stringify(v)); } catch (e) {} },
 };
 
 // Items are sent without their empty fields, and share one list of employers.
@@ -290,21 +302,12 @@ function ago(iso) {
 }
 
 // ---- this visitor: choices, saved and applied jobs. Kept on the phone only. --
-// me: {fields, level, place}. "classic" is how the app worked before it had choices; phones
-// that used it then keep that view, their Telegram sync and their followed recruitment.
-let me = store.get("me", null);
-if (!store.get("v", 0)) {
-  if (store.get("last-visit", null)) { me = {classic: true, fields: ["it"], level: 0, place: ""}; store.set("me", me); store.set("sync", true); }
-  store.set("v", 2);
-}
+let me = store.get("me", null);                     // {fields, level, place}
 let editing = false;
-const syncs = params_().get("sync") === "1" ? (store.set("sync", true), true) : store.get("sync", false);
-function params_() { return new URLSearchParams(location.search); }
 
 const local = store.get("status", {});              // id -> "starred" | "applied" | "hidden" | ""
 const appliedAt = store.get("applied-at", {});      // id -> when it was marked applied
 const statusOf = (i) => local[i.id] || "";
-const VERB = {starred: "star", applied: "applied", hidden: "hide", "": "unhide"};
 function setStatus(i, status) {
   local[i.id] = status;
   store.set("status", local);
@@ -313,9 +316,7 @@ function setStatus(i, status) {
   if (status === "applied" || status === "starred") kept[i.id] = i; else delete kept[i.id];
   store.set("kept", kept);
   const said = {starred: "Saved", applied: "Marked applied", hidden: "Hidden", "": "Cleared"}[status];
-  toast(`${said} on this phone.`, syncs && DATA.bot ? {
-    label: "Sync to bot", href: `https://t.me/${DATA.bot}?start=${VERB[status]}_${i.id}`,
-  } : null, status === "hidden" ? {label: "Undo", run: () => setStatus(i, "")} : null);
+  toast(`${said} on this phone.`, status === "hidden" ? {label: "Undo", run: () => setStatus(i, "")} : null);
   render();
 }
 
@@ -338,7 +339,7 @@ let mine = new Map();                               // id -> from when its notic
 function findMine() {
   mine = new Map();
   const applied = DATA.items.filter((i) => statusOf(i) === "applied");
-  const recFrom = me && me.classic ? "" : applied.filter((i) => i.rec).map((i) => appliedAt[i.id] || "").sort()[0];
+  const recFrom = applied.filter((i) => i.rec).map((i) => appliedAt[i.id] || "").sort()[0];
   for (const i of DATA.items) if (i.rec && recFrom !== undefined) mine.set(i.id, recFrom);
   for (const a of applied) {
     if (!mine.has(a.id)) mine.set(a.id, "9");
@@ -358,23 +359,20 @@ addEventListener("pagehide", () => { if (!forgetting) store.set("last-visit", DA
 const open = (i) => i.deadline === null || daysLeft(i.deadline) >= 0;
 const live = (i) => statusOf(i) !== "hidden";
 const govt = (i) => i.area !== AREA_IT;       // company openings live in their own tab
-const classic = () => me && me.classic;
 const recent = (i) => (Date.now() - new Date(i.at)) / 864e5 < 10;
-const forYou = (i) => classic() ? i.tier === "A" && !i.upd
-  : anyone(i) && suits(i) && fieldFit(i) === 2 && (i.deadline || recent(i));
-const maybe = (i) => classic() ? i.tier === "B" && !i.upd && i.open
-  : anyone(i) && suits(i) && !forYou(i) && (fieldFit(i) > 0 || (i.deadline && !i.f.length && !i.b.length));
+const forYou = (i) => anyone(i) && suits(i) && fieldFit(i) === 2 && (i.deadline || recent(i));
+const maybe = (i) => anyone(i) && suits(i) && !forYou(i) && (fieldFit(i) > 0 || (i.deadline && !i.f.length && !i.b.length));
 const VIEWS = [
   {id: "mine", label: "📌 My applications", test: (i) => mine.has(i.id), sort: "new", allClosed: true, show: () => mine.size,
    empty: "Tap ✓ Applied on a job to keep it here."},
   {id: "foryou", label: "For you", test: (i) => forYou(i) && live(i) && govt(i), sort: "deadline",
    empty: "Nothing open for these choices right now. Look in Worth a look, or change your choices above."},
-  {id: "closing", label: "Closing soon", test: (i) => govt(i) && (forYou(i) || (maybe(i) && (classic() || fieldFit(i) > 0))) && i.deadline && daysLeft(i.deadline) >= 0 && daysLeft(i.deadline) <= 7 && live(i) && statusOf(i) !== "applied", sort: "deadline",
+  {id: "closing", label: "Closing soon", test: (i) => govt(i) && (forYou(i) || (maybe(i) && fieldFit(i) > 0)) && i.deadline && daysLeft(i.deadline) >= 0 && daysLeft(i.deadline) <= 7 && live(i) && statusOf(i) !== "applied", sort: "deadline",
    empty: "Nothing for your choices closes in the next 7 days."},
   {id: "maybe", label: "Worth a look", test: (i) => maybe(i) && live(i) && govt(i), sort: "new",
    note: "No last date was found, the field isn't clear, or only the advert's text mentions your field. Open the advert to check.",
    empty: "Nothing here."},
-  {id: "updates", label: "Results & updates", test: (i) => i.upd && (classic() ? i.tier !== "C" : fieldFit(i) > 0 && suits(i)) && live(i) && govt(i), sort: "new",
+  {id: "updates", label: "Results & updates", test: (i) => i.upd && fieldFit(i) > 0 && suits(i) && live(i) && govt(i), sort: "new",
    empty: "No results, merit lists or date changes."},
   {id: "corporate", label: "🏢 IT companies", test: (i) => i.area === AREA_IT && live(i), sort: "fresher", show: () => !me || !me.fields.length || me.fields.includes("it"),
    note: "Fresher and junior IT roles at companies in and around Raipur and Bhilai.",
@@ -382,7 +380,7 @@ const VIEWS = [
   {id: "saved", label: "Saved", test: (i) => ["starred", "applied"].includes(statusOf(i)), sort: "deadline", allClosed: true,
    empty: "Tap ☆ Save on a job to keep it here. Tap its calendar button to be reminded of the last date."},
   // Hidden ones too, to unhide. Links that don't read like a notice only turn up in a search.
-  {id: "all", label: "All", test: (i) => classic() || i.open || i.upd || i.deadline || $("q").value.trim() !== "", sort: "new", empty: "Nothing matches."},
+  {id: "all", label: "All", test: (i) => i.open || i.upd || i.deadline || $("q").value.trim() !== "", sort: "new", empty: "Nothing matches."},
   {id: "sources", label: "About"},
 ];
 const shown = (v) => !v.show || v.show();
@@ -468,7 +466,7 @@ function card(i) {
   const s = statusOf(i);
   const place = [i.source, i.district && !String(i.source).includes(i.district) ? i.district : "", i.state && i.state !== "IN" ? stateName(i.state) : ""]
     .filter(Boolean).join(" · ");
-  const fit = !i.upd && !i.only && (classic() ? i.tier === "A" : me && me.fields.length && fieldFit(i) === 2 && suits(i));
+  const fit = !i.upd && !i.only && me && me.fields.length && fieldFit(i) === 2 && suits(i);
   const title = i.vague ? `${i.source}: ${i.title}` : i.title;
   const terms = i.matched.length && (!me || !me.fields.length || me.fields.includes("it")) ? i.matched : [...i.f, ...i.b].slice(0, 3).map((f) => DATA.fields[f]);
   const docs = i.docs.map(([label, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label || "Document")}</a>`)
@@ -549,8 +547,8 @@ function rows(view) {
 function renderMe(view) {
   const box = $("me"), ask = view.id === "foryou" && (!me || editing);
   if (!ask) {
-    const said = me && (me.classic ? "Computer / IT posts" : [me.fields.map((f) => DATA.fields[f]).join(", ") || "All fields",
-      me.level ? DATA.levels[me.level] : "", me.place ? stateName(me.place) + " + all-India posts" : ""].filter(Boolean).join(" · "));
+    const said = me && [me.fields.map((f) => DATA.fields[f]).join(", ") || "All fields",
+      me.level ? DATA.levels[me.level] : "", me.place ? stateName(me.place) + " + all-India posts" : ""].filter(Boolean).join(" · ");
     box.innerHTML = ["foryou", "closing", "maybe", "updates"].includes(view.id) && me
       ? `<div class="choices"><span>${esc(said)}</span><button id="me-edit">Change</button></div>` : "";
     if ($("me-edit")) $("me-edit").onclick = () => { editing = true; state.view = "foryou"; render(); scrollTo({top: 0}); };
@@ -603,7 +601,7 @@ function render() {
 // Unread notices about jobs marked applied stay on top of every tab until dismissed.
 function renderPins() {
   const seen = store.get("pins-seen", "");
-  const news = (i) => mine.has(i.id) && i.at > seen && (mine.get(i.id) ? i.at > mine.get(i.id) : i.pin);
+  const news = (i) => mine.has(i.id) && i.at > seen && i.at > mine.get(i.id);
   const pins = DATA.items.filter(news).sort((a, b) => b.at.localeCompare(a.at));
   $("pins").hidden = !pins.length;
   $("pins").innerHTML = pins.slice(0, 3).map((i) => `<div class="pin">
@@ -659,17 +657,16 @@ function renderSources() {
   $("forget").onclick = () => {
     if (!confirm("Remove your choices, saved jobs and applications from this phone?")) return;
     forgetting = true;
-    for (const k of Object.keys(localStorage)) if (k.startsWith("jr-")) localStorage.removeItem(k);
+    for (const k of Object.keys(localStorage)) if (k.startsWith("jobs-")) localStorage.removeItem(k);
     location.href = location.pathname;
   };
 }
 
 // ---- toast -------------------------------------------------------------------
 let toastTimer;
-function toast(text, link, action) {
+function toast(text, action) {
   const t = $("toast");
-  t.innerHTML = `<span>${esc(text)}</span>` + (link ? `<a href="${esc(link.href)}" target="_blank" rel="noopener">${esc(link.label)}</a>` : "")
-    + (action ? `<a href="#" id="toast-act">${esc(action.label)}</a>` : "");
+  t.innerHTML = `<span>${esc(text)}</span>` + (action ? `<a href="#" id="toast-act">${esc(action.label)}</a>` : "");
   if (action) $("toast-act").onclick = (e) => { e.preventDefault(); action.run(); };
   t.classList.add("show");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 5000);
@@ -681,6 +678,7 @@ $("updated").textContent = "Updated " + ago(DATA.updated);
 setInterval(() => ($("updated").textContent = "Updated " + ago(DATA.updated)), 60000);
 const net = () => ($("offline").hidden = navigator.onLine);
 addEventListener("online", net); addEventListener("offline", net); net();
+try { $("my-space").hidden = !localStorage.getItem("jr-last-visit"); } catch (e) {}   // only on a phone that has used it
 let installEvent;
 addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvent = e; $("install").hidden = false; });
 $("install").addEventListener("click", async () => { $("install").hidden = true; installEvent.prompt(); installEvent = null; });

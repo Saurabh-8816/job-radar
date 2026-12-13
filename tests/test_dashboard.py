@@ -31,7 +31,6 @@ def test_app_page_has_data_and_install_files(tmp_path, monkeypatch):
     out = dashboard.build(store, tmp_path / "site")
     html = out.read_text(encoding="utf-8")
     data = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S).group(1))
-    assert data["bot"] == "my_radar_bot"
     item = data["items"][0]
     assert item["id"] == row_id and item["tier"] == "A" and item["at"] and item["open"] == 1
     assert item["f"] == ["it"] and data["fields"]["it"] and data["sources"][item["s"]][2] == "CG districts"
@@ -70,16 +69,16 @@ def test_the_public_page_says_nothing_about_the_owner(tmp_path, monkeypatch):
     monkeypatch.setattr(dashboard, "today_ist", lambda: TODAY)
     store, row_id = _store(tmp_path)
     src_id = store.db.execute("SELECT source_id FROM items WHERE id=?", (row_id,)).fetchone()[0]
-    monkeypatch.setattr(dashboard, "_tracked", lambda: {src_id: re.compile("Programmer")})
+    monkeypatch.setattr(dashboard, "_tracked", lambda: {src_id: ("CSPC 2026 DEO", re.compile("Programmer"))})
     store.db.execute("UPDATE items SET reasons=? WHERE id=?",
                      (json.dumps(["your application: CSPC 2026 DEO", "other-domain post", "advert p.2: …MCA…"]), row_id))
     store.set_user_status(row_id, "applied")
     html = dashboard.build(store, tmp_path / "site").read_text(encoding="utf-8")
     item = _data(html)["items"][0]
-    assert item["rec"] == 1 and item["pin"] == 1          # the recruitment can still be followed as one
+    assert item["rec"] == 1                               # the recruitment can still be followed as one
     assert item["why"] == ["advert p.2: …MCA…"]
-    assert "status" not in item and "reasons" not in item
-    for private in ("CSPC 2026 DEO", "your application", "your profile", "your laptop"):
+    assert "status" not in item and "reasons" not in item and "bot" not in _data(html)
+    for private in ("CSPC 2026 DEO", "your application", "your profile", "your laptop", "my_radar_bot"):
         assert private not in html, private
 
 
@@ -100,3 +99,31 @@ def test_tags_are_worked_out_once(tmp_path, monkeypatch):
     dashboard.build(store, tmp_path / "site")
     monkeypatch.setattr(dashboard.audience, "tags", lambda *a: (_ for _ in ()).throw(AssertionError("read again")))
     assert _data(dashboard.build(store, tmp_path / "site").read_text(encoding="utf-8"))["items"][0]["f"] == ["it"]
+
+
+def test_the_owners_space_keeps_applications_status_and_bot_sync(tmp_path, monkeypatch):
+    monkeypatch.setattr(dashboard, "today_ist", lambda: TODAY)
+    store, row_id = _store(tmp_path)
+    src_id = store.db.execute("SELECT source_id FROM items WHERE id=?", (row_id,)).fetchone()[0]
+    monkeypatch.setattr(dashboard, "_tracked", lambda: {src_id: ("CSPC 2026 DEO", re.compile("Programmer"))})
+    store.db.execute("UPDATE items SET reasons=? WHERE id=?", (json.dumps(["your application: CSPC 2026 DEO"]), row_id))
+    store.set_user_status(row_id, "starred")
+    dashboard.build(store, tmp_path / "site")
+    html = (tmp_path / "site" / "me" / "index.html").read_text(encoding="utf-8")
+    data = _data(html)
+    item = data["items"][0]
+    assert data["bot"] == "my_radar_bot" and item["status"] == "starred" and item["area"] == "CG districts"
+    assert item["track"] == "CSPC 2026 DEO" and item["pin"] is True
+    assert 'id="pins"' in html and "My applications" in html and "noindex" in html
+
+
+def test_the_two_spaces_do_not_clear_each_others_offline_copy(tmp_path, monkeypatch):
+    monkeypatch.setattr(dashboard, "today_ist", lambda: TODAY)
+    store, _ = _store(tmp_path)
+    dashboard.build(store, tmp_path / "site")
+    public, mine = ((tmp_path / "site" / p / "sw.js").read_text(encoding="utf-8") for p in (".", "me"))
+    assert "__SPACE__" not in public + mine
+    name = lambda sw: re.search(r'const CACHE = "(.+?)"', sw).group(1)                  # noqa: E731
+    old = lambda sw: re.compile(re.search(r"const OLD = /(.+?)/;", sw).group(1))        # noqa: E731
+    assert old(public).search(name(public)) and not old(public).search(name(mine))
+    assert old(mine).search(name(mine)) and not old(mine).search(name(public))

@@ -2,10 +2,12 @@
 installable app (manifest, service worker, icons). Opens from disk as a plain page;
 served over https (GitHub Pages) it installs on a phone and works offline.
 
-The page is public and serves any job seeker. Each visitor's choices (field, qualification,
-place), saved jobs and applications stay on their own phone. Nothing about the person who
-runs the radar goes into it: not their saved/applied/hidden jobs, not which recruitments
-they applied to, not the profile-based reasons behind their Telegram alerts."""
+There are two spaces:
+- site/        for any job seeker. Each visitor's choices, saved jobs and applications stay
+               on their own phone, and nothing about the owner goes into it.
+- site/me/     the owner's own: profile.yaml matches (CS/IT), the recruitments they applied
+               to, and sync with their Telegram bot. Not linked from the other space, but
+               GitHub Pages is public, so anyone who knows the address can open it."""
 
 import json
 import os
@@ -23,6 +25,7 @@ from .textutil import now_ist_iso, today_ist
 TEMPLATES = Path(__file__).parent / "templates"
 TEMPLATE = TEMPLATES / "dashboard.html"
 STATIC = TEMPLATES / "static"
+MINE = TEMPLATES / "mine"        # the owner's space: its page and manifest
 SITE_URL = os.environ.get("SITE_URL", "https://saurabh-8816.github.io/job-radar/")   # for link previews and "Share this app"
 WINDOW_DAYS = 120       # strong matches and followed recruitments
 UPDATE_DAYS = 60        # results, date changes…
@@ -38,8 +41,14 @@ AREA = {
 
 
 def _tracked() -> dict:
-    """source id -> title pattern, for recruitments whose every notice belongs together."""
-    return {s.id: re.compile(s.alert_on, re.I) for s in load_sources(None, runner=None) if s.track and s.alert_on}
+    """source id -> (label, title pattern) for recruitments the owner applied to."""
+    return {s.id: (s.track, re.compile(s.alert_on, re.I))
+            for s in load_sources(None, runner=None) if s.track and s.alert_on}
+
+
+def _track_of(r, tracked) -> str:
+    label, rule = tracked.get(r["source_id"], (None, None))
+    return label if label and rule.search(r["title"] or "") else ""
 
 
 def _tags(store, r) -> dict:
@@ -77,14 +86,58 @@ def _fields(tags: dict, r) -> tuple[list, list]:
 
 
 def build(store, out_dir: Path = SITE_DIR) -> Path:
+    """Both spaces. Returns the page for new users."""
+    build_mine(store, out_dir / "me")
+    return build_public(store, out_dir)
+
+
+def build_mine(store, out_dir: Path) -> Path:
+    today = today_ist()
+    tracked = _tracked()
+    since = (today - timedelta(days=WINDOW_DAYS)).isoformat()
+    items = []
+    for r in store.dashboard_rows(since, today.isoformat()):
+        reasons = json.loads(r["reasons"] or "[]")
+        items.append({
+            "id": r["id"], "title": r["title"], "desc": (r["description"] or "")[:300],
+            "url": r["url"], "page": r["notice_url"], "docs": json.loads(r["docs"] or "[]")[:6],
+            "source": r["source_name"], "district": r["district"], "state": r["state"],
+            "area": "Aggregator" if r["grp"] == "aggregator" else AREA.get(r["grp"], r["grp"] or "Other"),
+            "deadline": r["deadline"], "seen": (r["first_seen"] or "")[:10], "at": r["first_seen"] or "",
+            "kind": r["kind"], "tier": r["tier"], "matched": json.loads(r["matched"] or "[]")[:8],
+            "reasons": reasons, "doc": r["doc_status"], "status": r["user_status"] or "",
+            # track: every notice of an applied-for recruitment, history included (My applications tab);
+            # pin: only those found after tracking was switched on, pinned until the owner dismisses them
+            "track": _track_of(r, tracked), "pin": any(x.startswith(TRACK_PREFIX) for x in reasons),
+        })
+    data = {"updated": now_ist_iso(), "bot": bot_username(store), "health": _health(store), "items": items}
+    return _write(out_dir, MINE / "index.html", data, "job-radar-me", MINE / "manifest.webmanifest")
+
+
+def _write(out_dir: Path, template: Path, data: dict, space: str, manifest: Path | None = None) -> Path:
+    """The page with its data, and the files that make it an installable app."""
+    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    html = template.read_text(encoding="utf-8").replace("__SITE__", SITE_URL).replace("__DATA__", payload.replace("</", "<\\/"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out = out_dir / "index.html"
+    out.write_text(html, encoding="utf-8")
+    for f in STATIC.iterdir():
+        if f.name == "sw.js":   # a new cache name per build, so phones pick up the new page
+            (out_dir / f.name).write_text(f.read_text(encoding="utf-8").replace("__VERSION__", data["updated"])
+                                          .replace("__SPACE__", space), encoding="utf-8")
+        else:
+            shutil.copyfile(manifest if manifest and f.name == manifest.name else f, out_dir / f.name)
+    return out
+
+
+def build_public(store, out_dir: Path) -> Path:
     today = today_ist()
     ago = lambda days: (today - timedelta(days=days)).isoformat()   # noqa: E731
     tracked, now = _tracked(), today.isoformat()
     items, sources, index = [], [], {}
     for r in _unique(store.dashboard_rows(ago(WINDOW_DAYS), now)):
         seen, title, deadline = (r["first_seen"] or "")[:10], r["title"] or "", r["deadline"]
-        rule = tracked.get(r["source_id"])
-        followed = bool(rule and rule.search(title))
+        followed = bool(_track_of(r, tracked))
         opening = r["kind"] == "new" and audience.is_opening(title, deadline, seen, now, ago(audience.NEW_FOR_DAYS))
         closed = bool(deadline and deadline < now)
         oldest = ago(UPDATE_DAYS if r["kind"] == "update" else CLOSED_DAYS if closed else OTHER_DAYS)
@@ -109,27 +162,13 @@ def build(store, out_dir: Path = SITE_DIR) -> Path:
             "matched": json.loads(r["matched"] or "[]")[:6] if r["tier"] == "A" else [],
             "why": [x for x in json.loads(r["reasons"] or "[]") if x.startswith("advert p.")][:2],
             "doc": r["doc_status"] if r["doc_status"] in ("ocr", "unreadable") else "",
-            # rec: notices of one recruitment, followed together; pin: found after its page was first read
-            "rec": int(followed),
-            "pin": int(any(x.startswith(TRACK_PREFIX) for x in json.loads(r["reasons"] or "[]"))),
+            "rec": int(followed),       # notices of one recruitment, shown together to whoever applied
         }
         items.append({k: v for k, v in item.items() if v or k in ("id", "s")})
-    updated = now_ist_iso()
-    payload = json.dumps({"updated": updated, "bot": bot_username(store), "site": SITE_URL, "health": _health(store),
-                          "fields": audience.FIELDS, "levels": audience.LEVELS, "sources": sources, "items": items},
-                         ensure_ascii=False, separators=(",", ":"))
-    store.commit()
-    html = TEMPLATE.read_text(encoding="utf-8").replace("__SITE__", SITE_URL).replace("__DATA__", payload.replace("</", "<\\/"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    out = out_dir / "index.html"
-    out.write_text(html, encoding="utf-8")
-    for f in STATIC.iterdir():
-        if f.name == "sw.js":   # a new cache name per build, so phones pick up the new page
-            (out_dir / f.name).write_text(f.read_text(encoding="utf-8").replace("__VERSION__", updated),
-                                          encoding="utf-8")
-        else:
-            shutil.copyfile(f, out_dir / f.name)
-    return out
+    store.commit()              # the tags worked out above
+    data = {"updated": now_ist_iso(), "site": SITE_URL, "health": _health(store), "fields": audience.FIELDS,
+            "levels": audience.LEVELS, "sources": sources, "items": items}
+    return _write(out_dir, TEMPLATE, data, "job-radar")
 
 
 def bot_username(store) -> str | None:

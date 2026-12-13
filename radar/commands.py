@@ -6,7 +6,7 @@
   /unhide_12    undo hide/applied/star
   /help
 
-On a phone opened once with ?sync=1, the dashboard app's buttons send the same through a link (t.me/<bot>?start=star_12),
+The buttons in the owner's space of the app (site/me/) send the same through a link (t.me/<bot>?start=star_12),
 which arrives as "/start star_12".
 
 Only messages from TELEGRAM_CHAT_ID are obeyed; anyone else who finds the bot is ignored.

@@ -1107,8 +1107,11 @@
   group: academic
   state: IN
   url: https://iiitkota.ac.in/recruitment
+  render: true                         # a React page: the plain HTML still shows a May 2026 walk-in
+  selector: main
+  sections: main div.rounded-xl.bg-card   # one card per advert; its heading names the files' advert
   job_links: 1
-  note: careers page found by hand (homepage had no job links)
+  note: careers page found by hand (homepage had no job links); read in a browser since 15 Dec 2026
 - id: iiit-bhopal
   name: IIIT Bhopal
   group: academic

@@ -317,3 +317,12 @@ def test_link_to_a_randomly_named_page_is_not_a_notice():
     html = ('<body><a href="/n141k3TmZdFelzjarLpUtlnW9jhD4vUo3hFncwbTeG4=.html">n141k3TmZdFelzjarLpUtlnW9jhD4vUo3hFncwbTeG4=.html</a>'
             '<a href="/include/R525_JA_Advertisement.pdf">Advertisement for Junior Assistant</a></body>')
     assert [i.title for i in watch.parse(html, "https://recruit.iitm.ac.in/", _src()).items] == ["Advertisement for Junior Assistant"]
+
+
+def test_cloudflare_hidden_email_is_not_a_notice():
+    """Cloudflare hides e-mail addresses behind /cdn-cgi/l/email-protection; IIIT Kota's
+    "[email protected]" was stored as a notice (and alerted)."""
+    html = ('<div><p>Send your resume to <a href="/cdn-cgi/l/email-protection#1a2b">[email&#160;protected]</a></p>'
+            '<p><a href="/files/advt-walkin-medical-officer.pdf">Walk-in interview for Medical Officer</a></p></div>')
+    items = watch.parse(html, "https://example.ac.in/jobs", _src()).items
+    assert [i.title for i in items] == ["Walk-in interview for Medical Officer"]

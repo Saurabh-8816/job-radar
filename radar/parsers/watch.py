@@ -263,6 +263,8 @@ def parse(html: str, page_url: str, source) -> ParseResult:
         url = page_url if postback else join_url(link_base, href)
         if not url.startswith("http") or _TOKEN_PAGE.search(urlsplit(url).path):
             continue
+        if urlsplit(url).path.startswith("/cdn-cgi/l/email-protection"):
+            continue   # Cloudflare's hidden e-mail address ("[email protected]"), not a notice
 
         text = clean(a.get_text(" ")) or clean(a.get("title")) or clean(a.get("aria-label"))
         if text and _PAGER.match(text):

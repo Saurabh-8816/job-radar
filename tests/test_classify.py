@@ -308,3 +308,15 @@ def test_computer_science_spellings_in_the_advert_body_match(clf, qual):
 def test_computer_screen_is_not_computer_science(clf):
     v = classify(clf, "Recruitment of Clerk", body="Work on a computer screen for long hours.")
     assert v.tier != "A"
+
+
+def test_non_faculty_recruitment_is_not_a_professor_post(clf):
+    """IIIT Kota, Dec 2026: "Recruitment of Non-Faculty Positions" (Junior Assistant,
+    Junior Technical Superintendent – MCA…) was marked a PhD-level faculty post."""
+    for title in ("Advertisement for Recruitment of Non-Faculty Positions – 2026 – Non-Faculty Advertisement",
+                  "Advertisement for Recruitment of Non-Faculty Positions – 2026 – Notice_Non Faculty Recruitment"):
+        v = classify(clf, title, body="Junior Technical Superintendent: BE/B.Tech/M.Sc./MCA with 5 years experience. "
+                                     "Junior Assistant: Bachelor's degree with knowledge of computer operations.")
+        assert not any("likely PhD" in r for r in v.reasons), (title, v.reasons)
+    v = classify(clf, "Advertisement for Recruitment of Faculty Positions – 2026")
+    assert any("likely PhD" in r for r in v.reasons)

@@ -252,7 +252,7 @@ tier_a:
       # professor post counts only with a computing field AND one of those.
       role:
         - re:\b(assistant|associate)\s+professor\b
-        - re:\bfaculty\s+(positions?|posts?|recruitment|vacanc\w*)\b
+        - re:(?<!non[\s-])\bfaculty\s+(positions?|posts?|recruitment|vacanc\w*)\b   # not "Non-Faculty Positions"
         - सहायक प्राध्यापक
       with: *computing
       also:

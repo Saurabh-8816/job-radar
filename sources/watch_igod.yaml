@@ -15900,10 +15900,12 @@
   job_links: 20
 - id: water-and-power-consultancy-services-india-limited-wapcos
   name: Water and Power Consultancy Services (India) Limited (WAPCOS)
+  kind: wapcos_careers
   group: psu
   state: IN
-  url: https://www.wapcos.co.in/hindi/career/
-  job_links: 16
+  url: https://www.wapcos.co.in/english/career/
+  filter_jobs: false   # every box on the page is an advert
+  note: one notice per advert box since 15 Dec 2026 (the Hindi page, read link by link, named notices after their files)
 - id: western-regional-load-despatch-center
   name: Western Regional Load Despatch Center
   group: psu

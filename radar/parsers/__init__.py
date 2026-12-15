@@ -8,7 +8,8 @@ PARSERS = {"s3waas": s3waas.parse, "watch": watch.parse, "servicesetu": services
            "linkedin_jobs": linkedin_jobs.parse,
            "rrb_updates": rrb_updates.parse,
            "iitd_projects": institute_feeds.iitd, "iith_jobs": institute_feeds.iith,
-           "upsc_adverts": govt_feeds.upsc, "navodaya": govt_feeds.navodaya}
+           "upsc_adverts": govt_feeds.upsc, "navodaya": govt_feeds.navodaya,
+           "wapcos_careers": govt_feeds.wapcos}
 
 
 def parse(source, html: str, page_url: str):

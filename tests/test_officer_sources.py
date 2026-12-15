@@ -88,3 +88,15 @@ def test_table_end_date_is_ignored_when_it_is_not_the_last_date_to_apply():
     assert item.end_date is None and item.start_date == "2026-11-21"
     other = Source(id="x", name="X", kind="watch", url=url)
     assert watch.parse(page, url, other).items[0].end_date == "2027-03-31"
+
+
+def test_every_nielit_centre_is_watched():
+    """NIELIT HQ's list misses the centres' own walk-ins (Delhi, Lucknow, Patna…); each
+    centre's list is the same React page with its own center= code."""
+    centres = [s for s in load_sources() if s.id.startswith("nielit")]
+    codes = {s.url.rsplit("center=", 1)[1] for s in centres}
+    assert len(centres) == 49 and len(codes) == 49 and "HQ" in codes and "RAR" in codes
+    assert all(s.render and s.render_wait == "tbody.recu-tr tr" and s.selector == "tbody.recu-tr" for s in centres)
+    raipur = next(s for s in centres if s.url.endswith("center=RAR"))
+    assert raipur.state == "CG" and raipur.every_hours == 6
+

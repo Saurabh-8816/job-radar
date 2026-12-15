@@ -351,13 +351,449 @@
   job_links: 20
   note: the ?id=career page only linked here; JIT drives (Project Engineer/Associate) apply via careers.cdac.in
 - id: nielit
-  name: NIELIT
+  name: NIELIT HQ (Dwarka, Delhi)
   group: central
   state: IN
   url: https://www.nielit.gov.in/form?formName=Recruitments&center=HQ
   job_links: 35
   render: true
-  note: no job links found yet (page may be built with JavaScript); review
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  note: a React page, read in a browser. Each centre has its own list (center=<code>, from the page's centre menu), below
+# NIELIT centres (Dec 2026): 48 lists besides HQ; about a dozen post jobs (walk-ins for resource
+# persons, consultants, project staff). Checked every 6 hours, as each needs a browser.
+- id: nielit-delhi
+  name: NIELIT Delhi
+  group: central
+  state: DL
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=DEL
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-calicut
+  name: NIELIT Calicut
+  group: central
+  state: KL
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=CLT
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-gorakhpur
+  name: NIELIT Gorakhpur
+  group: central
+  state: UP
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=GKP
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-agartala
+  name: NIELIT Agartala
+  group: central
+  state: TR
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=AG
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-haridwar
+  name: NIELIT Haridwar
+  group: central
+  state: UK
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=HW
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-chandigarh
+  name: NIELIT Chandigarh
+  group: central
+  state: CH
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=CDG
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-lucknow
+  name: NIELIT Lucknow
+  group: central
+  state: UP
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=LKO
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-kurukshetra
+  name: NIELIT Kurukshetra
+  group: central
+  state: HR
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=KKDE
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-srinagar-jammu
+  name: NIELIT Srinagar & Jammu
+  group: central
+  state: JK
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=SNJ
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-leh
+  name: NIELIT Leh
+  group: central
+  state: LA
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=LEH
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-patna
+  name: NIELIT Patna
+  group: central
+  state: BR
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=PAT
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-shimla
+  name: NIELIT Shimla
+  group: central
+  state: HP
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=SML
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-aizawl
+  name: NIELIT Aizawl
+  group: central
+  state: MZ
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=AIZ
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-gangtok
+  name: NIELIT Gangtok
+  group: central
+  state: SK
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=GAN
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-guwahati
+  name: NIELIT Guwahati
+  group: central
+  state: AS
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=GHY
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-imphal
+  name: NIELIT Imphal
+  group: central
+  state: MN
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=IMP
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-itanagar
+  name: NIELIT Itanagar
+  group: central
+  state: AR
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=ITA
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-kohima
+  name: NIELIT Kohima
+  group: central
+  state: NL
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=KOH
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-shillong
+  name: NIELIT Shillong
+  group: central
+  state: ML
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=SHI
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-kolkata
+  name: NIELIT Kolkata
+  group: central
+  state: WB
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=KOL
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-ranchi
+  name: NIELIT Ranchi
+  group: central
+  state: JH
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=RNC
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-bhubaneswar
+  name: NIELIT Bhubaneswar
+  group: central
+  state: OD
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=BBS
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-chennai
+  name: NIELIT Chennai
+  group: central
+  state: TN
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=MAS
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-ajmer
+  name: NIELIT Ajmer
+  group: central
+  state: RJ
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=AJM
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-chhatrapati-sambhajinagar
+  name: NIELIT Chhatrapati Sambhajinagar (Aurangabad)
+  group: central
+  state: MH
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=AUR
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-daman
+  name: NIELIT Daman
+  group: central
+  state: DD
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=DAM
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-pali
+  name: NIELIT Pali
+  group: central
+  state: RJ
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=PAL
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-lunglei
+  name: NIELIT Lunglei
+  group: central
+  state: MZ
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=LUN
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-tezpur
+  name: NIELIT Tezpur
+  group: central
+  state: AS
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=TEZ
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-jorhat
+  name: NIELIT Jorhat
+  group: central
+  state: AS
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=JOR
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-kokrajhar
+  name: NIELIT Kokrajhar
+  group: central
+  state: AS
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=KOK
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-silchar
+  name: NIELIT Silchar
+  group: central
+  state: AS
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=SIL
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-dibrugarh
+  name: NIELIT Dibrugarh
+  group: central
+  state: AS
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=DIB
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-churachandpur
+  name: NIELIT Churachandpur
+  group: central
+  state: MN
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=CHU
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-pasighat
+  name: NIELIT Pasighat
+  group: central
+  state: AR
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=PAS
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-tezu
+  name: NIELIT Tezu
+  group: central
+  state: AR
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=TEU
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-chuchuyimlang
+  name: NIELIT Chuchuyimlang
+  group: central
+  state: NL
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=CHY
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-tura
+  name: NIELIT Tura
+  group: central
+  state: ML
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=TUR
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-senapati
+  name: NIELIT Senapati
+  group: central
+  state: MN
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=SEN
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-pilibhit
+  name: NIELIT Pilibhit
+  group: central
+  state: UP
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=PBE
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-hyderabad
+  name: NIELIT Hyderabad
+  group: central
+  state: TG
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=HYD
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-tirupati
+  name: NIELIT Tirupati
+  group: central
+  state: AP
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=TPI
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-buxar
+  name: NIELIT Buxar
+  group: central
+  state: BR
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=BXR
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-muzaffarpur
+  name: NIELIT Muzaffarpur
+  group: central
+  state: BR
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=MFP
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-majuli
+  name: NIELIT Majuli
+  group: central
+  state: AS
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=MJL
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-raipur
+  name: NIELIT Raipur
+  group: central
+  state: CG
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=RAR
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-baleshwar
+  name: NIELIT Baleshwar (extension centre)
+  group: central
+  state: OD
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=BLS
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
+- id: nielit-ahmedabad
+  name: NIELIT Ahmedabad
+  group: central
+  state: GJ
+  url: https://www.nielit.gov.in/form?formName=Recruitments&center=AMD
+  render: true
+  selector: tbody.recu-tr
+  render_wait: tbody.recu-tr tr   # the table arrives after the menu's links settle
+  every_hours: 6
 - id: nic
   name: NIC
   group: central

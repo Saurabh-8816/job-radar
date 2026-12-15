@@ -95,8 +95,9 @@ def run(opts: RunOptions) -> Counter:
                                 workers=opts.workers, timeout=12, retries=0, total_timeout=20))
     responses.update(fetch_many([s.url for s in plain if s.url in blocked],
                                 workers=opts.workers, timeout=8, retries=0, total_timeout=12))
-    responses.update(render.render_many([s.url for s in rendered if s.url not in blocked]))
-    responses.update(render.render_many([s.url for s in rendered if s.url in blocked], timeout=12))
+    waits = {s.url: s.render_wait for s in rendered if s.render_wait}
+    responses.update(render.render_many([s.url for s in rendered if s.url not in blocked], wait_for=waits))
+    responses.update(render.render_many([s.url for s in rendered if s.url in blocked], timeout=12, wait_for=waits))
     print(f"  fetched in {time.monotonic() - started:.0f}s")
     for s in sources:
         r = responses[s.url]
@@ -330,13 +331,18 @@ def read_documents(store, clf, opts: RunOptions, today, quiet=(), alert_on=None)
 def _dedupe(store, new_ids) -> int:
     """Same notice reached through two non-district pages (e.g. an institute's
     'careers' and 'news' pages). District notices are never merged: two districts
-    posting near-identical titles are two different jobs. Baseline items are skipped:
-    they never alert, so merging them buys nothing."""
+    posting near-identical titles are two different jobs. Baseline items are checked
+    only when they can still alert (tier A, deadline ahead: a new page's open notices
+    are sent on its first run), and against 90 days rather than 14, since NIELIT's
+    centres repeat headquarters' weeks-old adverts under their own links."""
+    today = today_ist()
     fresh = [store.get(i) for i in new_ids]
-    fresh = [r for r in fresh if not r["baseline"] and len(r["title"]) >= 25]
+    fresh = [r for r in fresh if len(r["title"]) >= 25 and (not r["baseline"] or (
+        r["tier"] == "A" and r["deadline"] and r["deadline"] >= today.isoformat()))]
     if not fresh:
         return 0
-    since = (today_ist() - timedelta(days=14)).isoformat()
+    days = 90 if any(r["baseline"] for r in fresh) else 14
+    since = (today - timedelta(days=days)).isoformat()
     recent = store.recent_non_district(since)   # includes items inserted earlier this run
     dups = 0
     for row in fresh:

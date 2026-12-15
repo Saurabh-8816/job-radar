@@ -169,6 +169,27 @@ def test_same_notice_on_two_institute_pages_alerts_once(monkeypatch, tmp_path):
     assert stats["items_new"] == 2 and stats["duplicates"] == 1 and stats["alerts"] == 1
 
 
+
+def test_newly_watched_page_does_not_resend_an_open_notice(monkeypatch, tmp_path):
+    """A new NIELIT centre's first run sends its open notices, but not the ones it copied
+    from headquarters' list, which already alerted."""
+    from radar.models import Source
+    page = ('<html><body><li><a href="https://{h}/a">Walk-in interview for Project Associate-I in '
+            'Computer Science, Advt 22/2026. Last date 30.11.2026</a></li></body></html>')
+    hq, centre = (Source(id=i, name=i, kind="watch", url=f"https://{i}.in/jobs", group="central")
+                  for i in ("hq", "centre"))
+    monkeypatch.setattr(pipeline, "today_ist", lambda: TODAY)
+
+    def run(srcs):
+        monkeypatch.setattr(pipeline, "load_sources", lambda only=None, **kw: srcs)
+        monkeypatch.setattr(pipeline, "fetch_many", lambda urls, **kw: {
+            u: Response(u, True, 200, text=page.format(h=u.split("/")[2])) for u in urls})
+        return pipeline.run(pipeline.RunOptions(dry_run=True, read_docs=False, build_site=False,
+                                                db_path=tmp_path / "d.db"))
+    assert run([hq])["alerts"] == 1
+    stats = run([hq, centre])
+    assert stats["duplicates"] == 1 and stats["alerts"] == 0
+
 def test_alerts_stay_queued_when_telegram_is_not_configured(monkeypatch, tmp_path, capsys):
     for var in ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"):
         monkeypatch.delenv(var, raising=False)

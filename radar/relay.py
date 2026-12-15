@@ -248,7 +248,8 @@ def _collect(db_path: Path, push: bool, doc_limit: int = 40, ocr: bool = True,
     print(f"Relay: fetching {len(sources)} sources GitHub can't reach "
           f"({len(sources) - fallback} laptop-only, {fallback} GitHub is failing on)...")
     responses = fetch_many([s.url for s in sources if not s.render], timeout=25)
-    responses.update(render.render_many([s.url for s in sources if s.render]))
+    waits = {s.url: s.render_wait for s in sources if s.render and s.render_wait}
+    responses.update(render.render_many([s.url for s in sources if s.render], wait_for=waits))
     # Nobody else reads the laptop-only sites, so one that timed out while ~100 others were
     # loading (CG Police, RRB: Dec 2026) gets a second, unhurried try.
     again = [s for s in sources if s.runner == "local" and not responses[s.url].ok
@@ -258,7 +259,7 @@ def _collect(db_path: Path, push: bool, doc_limit: int = 40, ocr: bool = True,
         responses.update(fetch_many([s.url for s in again if not s.render], workers=4, timeout=45))
         for s in again:
             if s.render:
-                responses.update(render.render_many([s.url], timeout=60))
+                responses.update(render.render_many([s.url], timeout=60, wait_for=waits))
     entries, to_read = [], []
     old = (now_ist().date() - timedelta(days=OLD_DAYS)).isoformat()
     for s in sources:

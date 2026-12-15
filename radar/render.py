@@ -13,7 +13,8 @@ import asyncio
 from .fetch import USER_AGENT, Response
 
 CONCURRENCY = 6
-EXTRA_SECONDS = 35    # on top of the load timeout: idle wait + link settling + reading the page
+EXTRA_SECONDS = 60    # on top of the load timeout: idle wait + awaited selector + link settling + reading
+WAIT_FOR_MS = 25_000  # a source's `render_wait` selector: how long to wait for it to appear
 _SKIP = {"image", "media", "font"}
 
 
@@ -57,7 +58,7 @@ async def _until_links_settle(page, min_wait_ms: int, max_wait_ms: int = 12_000)
         waited += 1000
 
 
-async def _render_all(urls, timeout, settle_ms) -> dict[str, Response]:
+async def _render_all(urls, timeout, settle_ms, wait_for=None) -> dict[str, Response]:
     from playwright.async_api import async_playwright
 
     async with async_playwright() as p:
@@ -84,6 +85,13 @@ async def _render_all(urls, timeout, settle_ms) -> dict[str, Response]:
                     await page.wait_for_load_state("networkidle", timeout=8_000)
                 except Exception:
                     pass  # chatty sites never go idle; the stability check below still applies
+                if (wait_for or {}).get(url):
+                    # NIELIT: the menu's links settle long before the recruitment table's API
+                    # call returns, so the link count alone read the page too early.
+                    try:
+                        await page.wait_for_selector(wait_for[url], timeout=WAIT_FOR_MS)
+                    except Exception:
+                        pass  # an empty list never shows a row; read what is there
                 await _until_links_settle(page, settle_ms)
                 status = resp.status if resp else 200
                 return url, Response(url, status < 400, status, text=await page.content(),
@@ -108,10 +116,12 @@ async def _render_all(urls, timeout, settle_ms) -> dict[str, Response]:
         return results
 
 
-def render_many(urls, timeout: float = 40, settle_ms: int = 1500) -> dict[str, Response]:
+def render_many(urls, timeout: float = 40, settle_ms: int = 1500,
+                wait_for: dict[str, str] | None = None) -> dict[str, Response]:
+    """`wait_for`: {url: CSS selector} to wait for before reading that page."""
     urls = list(dict.fromkeys(urls))
     if not urls:
         return {}
     if not available():
         return {u: Response(u, False, error="needs a browser: pip install playwright") for u in urls}
-    return asyncio.run(_render_all(urls, timeout, settle_ms))
+    return asyncio.run(_render_all(urls, timeout, settle_ms, wait_for))

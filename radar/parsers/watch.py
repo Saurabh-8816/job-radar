@@ -216,16 +216,21 @@ def _soup(html: str):
     return BeautifulSoup(_NESTED_HREF.sub(r'href="\1"', _END_TAGS.sub("", html)), "lxml")
 
 
-def _section_headings(soup, sections):
+def _section_headings(soup, sections, title_css=None):
     """{block: heading text} for a source's `sections` blocks. CG High Court lists each
-    post as an accordion ("Translator") whose links only say "Notice" or "Merit List"."""
+    post as an accordion ("Translator") whose links only say "Notice" or "Merit List".
+    `title_css` picks a heading that isn't a heading tag: EIL's advert tables open with
+    a row "<span>1. FIXED TERM HIRING … (Adv No: …)</span>" (its number dropped: it
+    shifts as adverts are added)."""
     if not sections:
         return {}
     found = {}
     for block in soup.select(sections):
-        heading = block.find(["h1", "h2", "h3", "h4", "h5", "h6", "button", "legend"])
+        heading = (block.select_one(title_css) if title_css else
+                   block.find(["h1", "h2", "h3", "h4", "h5", "h6", "button", "legend"]))
         if heading is not None:
-            found[id(block)] = (_NEW_TAG.sub("", clean(heading.get_text(" "))), block)
+            text = _NEW_TAG.sub("", clean(heading.get_text(" ")))
+            found[id(block)] = (_ROW_NUMBER.sub("", text) if title_css else text, block)
     return found
 
 
@@ -245,7 +250,7 @@ def parse(html: str, page_url: str, source) -> ParseResult:
     for tag in soup.select(".badge"):
         if len(tag.get_text(strip=True)) <= 10:
             tag.decompose()
-    headings = _section_headings(soup, getattr(source, "sections", None))
+    headings = _section_headings(soup, getattr(source, "sections", None), getattr(source, "section_title", None))
     # Relative links resolve against <base href> on sources that opt in (TIFR: "/maincampus/").
     # Opt-in, because honouring it everywhere would change other sites' link URLs (= item keys).
     base = soup.find("base", href=True) if getattr(source, "use_base", False) else None
@@ -281,6 +286,10 @@ def parse(html: str, page_url: str, source) -> ParseResult:
             lead = _lead_text(a)
             if lead:   # PNB: "<p>RECRUITMENT OF LOCAL BANK OFFICERS…</p> <div><a>DETAILED ADVERTISEMENT</a>…</div>"
                 title = f"{lead} – {text}"
+        elif getattr(source, "lead_titles", False):
+            lead = _lead_text(a)
+            if lead and lead not in title:   # HLL Biotech: "<p>Advertisement No. HBL/HR/AD/…</p> <div><a>Advertisement</a>…"
+                title = f"{lead} – {text or title}"
         if not title:
             continue
         section, block = _section_of(a, headings)

@@ -326,3 +326,33 @@ def test_cloudflare_hidden_email_is_not_a_notice():
             '<p><a href="/files/advt-walkin-medical-officer.pdf">Walk-in interview for Medical Officer</a></p></div>')
     items = watch.parse(html, "https://example.ac.in/jobs", _src()).items
     assert [i.title for i in items] == ["Walk-in interview for Medical Officer"]
+
+
+def test_advert_tables_named_by_their_first_row():
+    """EIL: each advert is a small table opening with "<span>1. FIXED TERM HIRING … (Adv No: …)</span>";
+    its links only say "Advertisement Details" / "Print Application"."""
+    page = """<div class="myBox"><table class="expAdvTable">
+      <tr><td><div><span> 1. FIXED TERM HIRING - Technical Directorate (Adv No: HRD/RECTT./ADVT./2026-27/12) </span></div></td></tr>
+      <tr><td><a href="./hrdnew/others/79.pdf">Advertisement Details </a></td></tr></table>
+    <table class="expAdvTable">
+      <tr><td><div><span> 2. RECRUITMENT FOR EXPERIENCED PERSONNEL (Adv No: HRD/RECTT./ADVT./2026-27/03) </span></div></td></tr>
+      <tr><td><a href="Printout_regno.aspx?adv=HRD/RECTT./ADVT./2026-27/03">Print Application</a></td></tr></table></div>"""
+    src = Source(id="eil", name="EIL", kind="watch", url="https://recruitment.eil.co.in/",
+                 sections="table.expAdvTable", section_title="td > b, span")
+    titles = [i.title for i in watch.parse(page, src.url, src).items]
+    assert titles == [
+        "FIXED TERM HIRING - Technical Directorate (Adv No: HRD/RECTT./ADVT./2026-27/12) – Advertisement Details",
+        "RECRUITMENT FOR EXPERIENCED PERSONNEL (Adv No: HRD/RECTT./ADVT./2026-27/03) – Print Application"]
+
+
+def test_buttons_named_by_the_line_above_them():
+    """HLL Biotech: "<p>Advertisement No. HBL/HR/AD/…</p>" over buttons that don't name the advert."""
+    page = """<div id="club_act"><h2>Current Openings</h2>
+      <ul><li><strong>Advertisement No. HBL/HR/AD/2026-27/06 Dated 01-12-2026</strong></li></ul>
+      <p>Advertisement No. HBL/HR/AD/2026-27/06 Dated 01-12-2026</p>
+      <div><a href="/pdf/a.pdf">Advertisement</a> <a href="/pdf/b.pdf">General Instruction</a></div></div>"""
+    src = Source(id="hbl", name="HBL", kind="watch", url="https://www.hllbiotech.com/careers/recruitments",
+                 selector="#club_act", lead_titles=True)
+    titles = [i.title for i in watch.parse(page, src.url, src).items]
+    assert titles == ["Advertisement No. HBL/HR/AD/2026-27/06 Dated 01-12-2026 – Advertisement",
+                      "Advertisement No. HBL/HR/AD/2026-27/06 Dated 01-12-2026 – General Instruction"]

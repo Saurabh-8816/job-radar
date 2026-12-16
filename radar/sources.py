@@ -62,6 +62,7 @@ def _watch_source(w: dict) -> Source:
         state=state, district=w.get("district"), group=w.get("group", "central"),
         category="careers", filter_jobs=w.get("filter_jobs", True),
         selector=w.get("selector"), sections=w.get("sections"), enabled=w.get("enabled", True),
+        section_title=w.get("section_title"), lead_titles=w.get("lead_titles", False),
         runner=w.get("runner", "cloud"), churn_limit=w.get("churn_limit", 25),
         region_filter=w.get("region_filter", False), render=w.get("render", False),
         render_wait=w.get("render_wait"),

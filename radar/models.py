@@ -22,6 +22,8 @@ class Source:
     filter_jobs: bool = False    # keep only rows/links that look job-related
     selector: str | None = None  # watch pages: CSS scope to ignore menus
     sections: str | None = None  # watch pages: CSS for blocks whose heading names the post
+    section_title: str | None = None  # CSS for that heading inside each block, when it isn't an h1-h6 (EIL)
+    lead_titles: bool = False    # buttons that don't name the advert take the line above them (HLL Biotech)
     enabled: bool = True
     runner: str = "cloud"        # "local": blocks GitHub's servers, fetched by the laptop relay
     churn_limit: int = 25        # more new links than this in one run = link-format change, absorbed

@@ -14855,8 +14855,12 @@
   name: Engineers India Limited (EIL)
   group: psu
   state: IN
-  url: https://engineersindia.com/
-  job_links: 3
+  url: https://recruitment.eil.co.in/
+  sections: "table.expAdvTable, #divmt table"   # experienced-hire adverts; the fresher (Management Trainee) box
+  section_title: "td > b, span"
+  note: >-
+    EIL's recruitment portal (the homepage only linked it). Each advert is a small table
+    whose first row names it; its links only say "Advertisement Details" / "Print Application"
 - id: export-credit-guarantee-corporation-of-india-limited-ecgc
   name: Export Credit Guarantee Corporation of India Limited (ECGC)
   group: psu
@@ -14984,8 +14988,19 @@
   name: HLL Lifecare Limited
   group: psu
   state: IN
-  url: http://www.lifecarehll.com/career
-  job_links: 25
+  url: https://www.lifecarehll.com/careers
+  selector: "#right_col"
+  note: /career (singular) became a bare file listing and then HTTP 500 (Dec 2026)
+- id: hll-biotech-limited
+  name: HLL Biotech Limited (HBL)
+  group: psu
+  state: IN
+  url: https://www.hllbiotech.com/careers/recruitments
+  selector: "#club_act"
+  lead_titles: true
+  note: >-
+    HLL Lifecare's vaccine subsidiary (Chengalpattu). Each advert is a line naming it
+    ("Advertisement No. HBL/HR/AD/2026-27/06 Dated 01-12-2026") over buttons that don't
 - id: hmt-international-limited
   name: HMT (International) Limited
   group: psu

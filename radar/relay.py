@@ -32,7 +32,7 @@ import requests
 from . import DATA_DIR, DEFAULT_DB, ROOT
 from .classify import Classifier
 from .docs import read_item_docs
-from . import render
+from . import phd, render
 from .fetch import fetch_many
 from .models import Item, Source
 from .parsers import parse
@@ -273,6 +273,8 @@ def _collect(db_path: Path, push: bool, doc_limit: int = 40, ocr: bool = True,
         items = result.items
         if s.filter_jobs:
             items = [i for i in items if clf.is_job_related(f"{i.title} {i.description} {i.url}")]
+        if s.phd_only:
+            items = [i for i in items if phd.is_phd_notice(i.title, i.description, i.url)]
         if s.region_filter:
             items = [i for i in items if clf.in_region(i.title)]
         first_contact = s.id not in baselined   # GitHub indexes these silently; no need to read adverts

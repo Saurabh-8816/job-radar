@@ -172,6 +172,7 @@ details .docs a { color: var(--accent); }
 .cal-basis { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .cal-links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; font-size: 13px; }
 .cal-links a { color: var(--accent); }
+.cal-more > summary { cursor: pointer; color: var(--accent); font-size: 13.5px; padding: 9px 0 3px; border-top: 1px solid var(--line); }
 .more { width: 100%; margin-top: 10px; justify-content: center; }
 
 /* sources page */
@@ -462,16 +463,20 @@ function phdCalendar() {
     return `<span class="chip${w.days <= 21 ? " new" : ""}">Opens in ${w.days} day${w.days === 1 ? "" : "s"}</span>`;
   };
   const link = (href, label) => href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${label}</a>` : "";
-  return `<section class="cal" aria-label="When PhD forms open">
-    <h2>📅 When PhD-CSE forms open</h2>
-    <p class="cal-note">Usual windows from past rounds ("around" = not yet confirmed). The exact dates come on Telegram with each notice, and the 8 PM digest reminds you 3 weeks before a window opens, when it opens and a week before it closes.</p>
-    ${cal.map((w) => `<div class="cal-row">
+  const row = (w) => `<div class="cal-row">
       <div class="cal-head"><b>${esc(w.name)}</b><span class="cal-intake">${esc(w.intake)}</span>${chip(w)}</div>
       <div class="cal-when">${esc(w.window)}${w.basis ? ` <span class="cal-basis">(${esc(w.basis)})</span>` : ""}</div>
       ${w.other ? `<div class="cal-basis">Next round: ${esc(w.other)}</div>` : ""}
       ${w.note ? `<div class="cal-basis">${esc(w.note)}</div>` : ""}
       <div class="cal-links">${link(w.portal, "Apply portal")}${w.page && w.page !== w.portal ? link(w.page, "CSE / admission page") : ""}</div>
-    </div>`).join("")}
+    </div>`;
+  // open windows and the next to open first; the rest of the 24 institutes fold away
+  const FIRST = 6;
+  return `<section class="cal" aria-label="When PhD forms open">
+    <h2>📅 When PhD-CSE forms open</h2>
+    <p class="cal-note">Usual windows from past rounds ("around" = not yet confirmed). The exact dates come on Telegram with each notice, and the 8 PM digest reminds you 3 weeks before a window opens, when it opens and a week before it closes.</p>
+    ${cal.slice(0, FIRST).map(row).join("")}
+    ${cal.length > FIRST ? `<details class="cal-more"><summary>All ${cal.length} institutes (${cal.length - FIRST} more)</summary>${cal.slice(FIRST).map(row).join("")}</details>` : ""}
   </section>`;
 }
 function render() {

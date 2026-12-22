@@ -39,6 +39,10 @@ class Source:
     use_base: bool = False       # watch pages: resolve links against the page's <base href> (TIFR)
     postback: bool = False       # watch pages: keep javascript:__doPostBack advert links (ASP.NET, PNB)
     onclick_links: bool = False  # watch pages: rows that open their file with onclick="window.location = '…'" (IIT Roorkee)
+    key_by_text: bool = False    # watch pages: a link is its URL plus its text (IIT Bhilai renames one link each round)
+    phd_only: bool = False       # PhD pages that also list jobs (homepages): keep only PhD notices, so the
+                                 # job sources on the same page still see their adverts as new
+    skip_on: str | None = None   # PhD pages: other units' notices, by code (IIT Mandi's "SMSS", "IKSMHA")
     table_deadline: bool = True  # watch pages: False when the table's "End Date" isn't the last date to apply (SIDBI)
     url_filter: str | None = None  # sitemaps: keep only URLs matching this regex (CENJOWS /vacancies/)
 

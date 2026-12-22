@@ -33,18 +33,27 @@ HEADS_UP_DAYS = 21      # first reminder this long before a window usually opens
 CLOSING_DAYS = 7        # and one this long before it usually closes
 
 _HOUSEKEEPING = re.compile(
-    r"\b(hostels?|accommodation|fee\s+(structure|details?|payment)|refunds?|convocation|post.?doc\w*|pre.?doc\w*"
+    r"\b(hostels?|accommodation|fee\s+(structure|details?|payment|circular)|refunds?|convocation|post.?doc\w*|pre.?doc\w*"
     r"|faculty|recruitment|hiring|tenders?|internships?|summer|workshops?|webinars?|placements?|alumni|storybook"
-    r"|comics?|seminars?|rankings?|life\s*cycle|contacts?|faqs?|ordinance|polic(y|ies)|statistics|anti.?ragging"
+    r"|comics?|seminars?|rankings?|life\s*cycle|contacts?|faqs?|ordinances?|polic(y|ies)|statistics|anti.?ragging"
     r"|medical\s+(exam|certificate|fitness)|project\s+(staff|associate|assistant|positions?|jobs?)"
-    r"|new\s+entrants?|orientation|joining|time\s*table|courses?)\b", re.I)
+    r"|new\s+entrants?|orientation|joining|time\s*table|courses?"
+    # his own PhD isn't one of these: a scholar's viva or thesis, rules, a bank loan, a portal for
+    # students already admitted, an archive of old rounds
+    r"|viva(.?voce)?|thesis|synopsis|open\s+defen[cs]e|award\s+of\s+(the\s+)?ph\.?\s?d|rules|regulations?"
+    r"|operational\s+guidelines?|loans?|vidya\s*la(k?sh|x)mi|undertaking|freshers?|registration\s+process"
+    r"|chang(e|ing)\s+(of\s+|the\s+)?registration|old|previous\s+(advertisements?|cycles?|rounds?)|archives?)\b",
+    re.I)
 # Rounds he can't use even when they say PhD: for foreigners, employees, sponsored staff.
 _NOT_FOR_HIM = re.compile(
     r"\b(foreign\s+nationals?|non.?oci|international|aardo|working\s+professionals?|executive|qip|sponsored"
     r"|external\s+registration|extensive\s+professional\s+experience)\b", re.I)
 _OTHER_PROGRAMME = re.compile(
     r"\b(mba|m\.?\s?tech\b(?!\s*\.?\s*\(?\s*r)|m\.?\s?sc\b|jam|b\.?\s?tech|undergraduate|ug|m\.?\s?des|pgdba|ll\.?b"
-    r"|ll\.?m|m\.?\s?mgt|m\.?\s?engg?|m\.?\s?a\b)\b", re.I)
+    r"|ll\.?m|m\.?\s?mgt|m\.?\s?engg?|m\.?\s?a\b|itep|b\.?\s?ed|b\.?\s?sc|ms\.r)\b", re.I)
+# Part-time PhD is for people in a job; a call for full-time and part-time is still his.
+_PART_TIME = re.compile(r"\bpart.?time\b", re.I)
+_FULL_TIME = re.compile(r"\bfull.?time\b|\bregular\b", re.I)
 _OTHER_DEPT = re.compile(
     r"\b(aerospace|aeronautic\w*|mechanical|civil|chemical|chem\w*|physics|bio\w*|bsbe|humanities|liberal\s+arts|hss"
     r"|earth\s+sciences?|geo\w*|metallurg\w*|materials?\s+(science|engineering)|design|management|economics|climate"
@@ -58,7 +67,9 @@ _UNIT = re.compile(r"\b(centre|center|school|department|dept|division)\b", re.I)
 _UNIT_CODE = re.compile(r"\((?!PhD\b|PHD\b|PG\b|R\b)[A-Z]{2,6}\)")
 # "Applied Mathematics & Scientific Computing" is a maths department
 _COMPUTING = re.compile(r"computer|(?<!scientific )computing|\bcse?\b|\bcsa\b|\bai\b|artificial\s+intelligence"
-                        r"|data\s+science|information\s+tech", re.I)
+                        r"|data\s+science|information\s+tech"
+                        # MeitY's Visvesvaraya PhD scheme is for Electronics and IT: CSE counts
+                        r"|electronics\s*(and|&)\s*it\b|\bit.?ites\b|visvesvaraya", re.I)
 _PHD = re.compile(r"ph\.?\s?d|doctoral|research\s+(programmes?|programs?|admissions?|scholars?|interviews?)"
                   r"|\bm\.?\s?s\.?\s*\(\s*r|by\s+research|mid.?year|\bdddp\b|\brap\b", re.I)
 # A notice names something: a document or step of a round, or when the round is. Bare
@@ -78,7 +89,8 @@ _ADMISSION = re.compile(r"\badmissions?\b", re.I)
 _OUTCOME = re.compile(
     r"shortlist(?!ing\s+criteria)|short.?listed|\bresults?\b|\bselected\b|selection\s+(schedule|list|process)"
     r"|wait.?list|interview|written\s+test|call\s+letter|cut.?off|merit\s+list|status\s+of|admission\s+report"
-    r"|offer\s+(letter|list)|provisional(ly)?\s+(selected|admitted|admission\s+list)", re.I)
+    r"|offer\s+(letter|list)|provisional(ly)?\s+(selected|admitted|admission\s+list|list)|selection\s+list"
+    r"|document\s+verification", re.I)
 # ...unless the same link is about applying: a new round, its brochure, seats, last date
 _APPLY = re.compile(
     r"notification|advertisement|advt|brochure|apply\s+online|applications?\s+(are\s+)?(invited|open)"
@@ -94,8 +106,15 @@ def file_words(url: str, whole_path: bool = False) -> str:
 
 def is_outcome(title: str, description: str = "", url: str = "") -> bool:
     """A shortlist, result or interview list rather than a round to apply to. Folders count:
-    IIT Roorkee's results are ".../Spring 2026/Result/CSED_List02.pdf"."""
-    near = f"{re.sub(r'_+', ' ', title or '')} {file_words(url, whole_path=True)} {(description or '')[:100]}"
+    IIT Roorkee's results are ".../Spring 2026/Result/CSED_List02.pdf". The link text alone, or
+    the file name alone, can say so too: IIT Ropar files a round's shortlist and result under
+    the advert's own row ("Advt. for PhD Admission…" -> "PhD_Cycle-4_SAIDE Provisional List.pdf"),
+    and IIT Jammu's "Selection list" is ".../PhD Advt DiP_Selection List.pdf"."""
+    title = re.sub(r"_+", " ", title or "")
+    for words in (title, file_words(url)):
+        if _OUTCOME.search(words) and not _APPLY.search(words):
+            return True
+    near = f"{title} {file_words(url, whole_path=True)} {(description or '')[:100]}"
     return bool(_OUTCOME.search(near) and not _APPLY.search(near))
 
 
@@ -103,7 +122,9 @@ def is_phd_notice(title: str, description: str = "", url: str = "") -> bool:
     title = re.sub(r"_+", " ", title or "")         # "Contact_Details_regarding_PG_Ph.D._admissions"
     head = f"{title} {file_words(url)}"
     everything = f"{head} {description}"
-    if _HOUSEKEEPING.search(title) or _NOT_FOR_HIM.search(head):
+    if _HOUSEKEEPING.search(head) or _NOT_FOR_HIM.search(head):   # file names too: "...PhD-Rules+Regulations.pdf"
+        return False
+    if _PART_TIME.search(head) and not _FULL_TIME.search(head):
         return False
     if _OTHER_PROGRAMME.search(head) and not _PHD.search(head):
         return False

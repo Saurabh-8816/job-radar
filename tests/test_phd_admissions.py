@@ -1,5 +1,5 @@
-"""PhD admission watch (group "phd"): PhD in CSE at the top 8 IITs and IISc, for the
-owner's own space only. Titles below are real links from those pages (Dec 2026)."""
+"""PhD admission watch (group "phd"): PhD in CSE at all 23 IITs and IISc (the top 8 first),
+for the owner's own space only. Titles below are real links from those pages (Dec 2026)."""
 
 import json
 import re
@@ -11,18 +11,24 @@ from radar.fetch import Response
 from radar.models import Source
 from radar.notify import format_alert
 from radar.parsers import watch
+from radar import phd as phd_mod
 from radar.phd import file_words, is_phd_notice
 from radar.sources import load_sources
 from radar.store import Store
 
 TOP = ("iit-madras", "iit-delhi", "iit-bombay", "iit-kanpur", "iit-kharagpur", "iit-roorkee",
        "iit-guwahati", "iit-hyderabad", "iisc")
+OTHER_IITS = ("iit-bhu", "iit-ism", "iit-indore", "iit-bhubaneswar", "iit-gandhinagar", "iit-jodhpur",
+              "iit-patna", "iit-ropar", "iit-mandi", "iit-palakkad", "iit-tirupati", "iit-bhilai", "iit-goa",
+              "iit-jammu", "iit-dharwad")
+ALL = TOP + OTHER_IITS
 
 
 def test_every_top_institute_is_watched_as_a_phd_page():
     phd = [s for s in load_sources() if s.group == "phd"]
-    for inst in TOP:
+    for inst in ALL:
         assert any(s.id == f"phd-{inst}" for s in phd), inst
+    assert {phd_mod.institute_of(s.id) for s in phd} == set(ALL)   # every page belongs to one of them
     for s in phd:
         assert not s.filter_jobs and s.alert_only and s.churn_limit >= 100, s.id
         assert s.id.startswith("phd-") and not s.every_hours   # every run, full timeout: IITG/IIT KGP are slow
@@ -188,7 +194,7 @@ class _Meta(dict):
 
 def test_calendar_covers_every_institute_with_two_rounds_or_rolling():
     cal = phd.load_calendar()
-    assert {i["key"] for i in cal} == set(TOP)
+    assert {i["key"] for i in cal} == set(ALL)
     for inst in cal:
         assert inst.get("rolling") or len(inst["cycles"]) == 2, inst["key"]
         for c in inst["cycles"]:
@@ -206,9 +212,12 @@ def test_window_across_new_year_and_next_round():
 
 def test_panel_lists_open_windows_first_and_prefers_a_notice_deadline():
     rows = phd.windows(date(2026, 12, 22), {"iit-delhi": "2027-01-31"})
-    assert rows[0]["name"] == "IIT Delhi" and rows[0]["status"] == "open"
-    assert rows[0]["notice_deadline"] == "2027-01-31" and rows[0]["intake"] == "July 2027 intake"
-    assert rows[-1]["status"] == "rolling" and rows[-1]["name"] == "IIT Kharagpur"
+    # open now (by closing date): IIT Jodhpur's July cut-off 20 Apr, IIT Delhi's 30 Apr
+    assert [(r["name"], r["status"]) for r in rows[:2]] == [("IIT Jodhpur", "open"), ("IIT Delhi", "open")]
+    delhi = rows[1]
+    assert delhi["notice_deadline"] == "2027-01-31" and delhi["intake"] == "July 2027 intake"
+    assert {r["name"] for r in rows if r["status"] == "rolling"} == {"IIT Kharagpur", "IIT (ISM) Dhanbad", "IIT Bhubaneswar"}
+    assert all(r["status"] == "rolling" for r in rows[-3:])
     upcoming = [r for r in rows if r["status"] == "upcoming"]
     assert [r["opens"] for r in upcoming] == sorted(r["opens"] for r in upcoming)
     assert next(r for r in rows if r["name"] == "IIT Bombay")["window"] == "25 Mar 2027 – 10 Apr 2027"
@@ -323,3 +332,115 @@ def test_tab_leaves_out_old_notices_and_keeps_new_or_open_ones(tmp_path):
     store.commit()
     shown = {r["title"] for r in store.dashboard_rows("2026-08-24", "2026-12-22")}
     assert shown == {"Mid-year PhD admission notice 2027 (last date 30 Jan)", "PhD admission notice July 2027"}
+
+
+# ---- the other 15 IITs (22 Dec 2026) ---------------------------------------------------
+
+def test_new_rounds_at_the_other_iits_alert():
+    for title, desc, url in (
+            ("Advt. for Regular PhD Admission for Jan 2027, AY 2026-27 in the Department of Computer Science & Engineering",
+             "", "https://www.iitrpr.ac.in/api/admission-file/BrochureOct2026-CSE.docx_.pdf"),
+            ("PhD Admission – January 2027 (Spring Semester, AY-2026-27)", "",
+             "https://academics.iitp.ac.in/index.php?option=com_content&view=article&layout=edit&id=125&Itemid=223"),
+            ("Admission prospectus for Ph.D. program", "",
+             "https://iitgoa.ac.in/wp-content/uploads/Admissions-Prospectus-PhD-Spring-semester-2026-27.docx-1.pdf"),
+            ("Notification for MS by Research & PhD Admissions - January 2027", "",
+             "https://iitpkd.ac.in/notifications/notification-ms-research-phd-admissions-january-2027"),
+            ("Application Portal for Admission to PhD 2026-27 W Programme", "",
+             "https://www.iitbhilai.ac.in/index.php?pid=adm_phd_new"),
+            ("Detailed advertisement Application Form", "",
+             "https://iitjammu.ac.in/pdf/program/phd/2026/IITJMUAcad2026PhD892_updated.pdf"),
+            ("Computer Science and Engineering View Website Click here for Advertisement 8th May, 2026", "",
+             "https://academic.iiti.ac.in/phd_advertisement/2026/qtr2-2/cse/PhD_Adv_for_CSE_Autumn_2026_2027_TA_8may.pdf"),
+            ("Advertisement for the post of Full Time & Part-Time PhD under Visvesvaraya Ph.D. Scheme for Electronics and IT",
+             "", "http://iitmandi.ac.in/pdf/admissions/Adv_Reg&PT.pdf"),
+            ("PG Admission 2026-27 Even Semester", "", "https://pgadmission.iitbhu.ac.in/"),
+    ):
+        assert is_phd_notice(title, desc, url), title
+        assert not phd_mod.is_outcome(title, desc, url), title
+
+
+def test_scholars_rules_loans_other_programmes_and_part_time_stay_quiet():
+    for title, url in (
+            ("The PhD Viva-Voce examination for the award of the Ph.D. Degree to Mr. A. B.",
+             "https://www.iitism.ac.in/storage/notice-documents/notice_6b24d.pdf"),
+            ("Submission of Application Form for changing the registration from Postgraduate program to Integrated PG-Ph.D.",
+             "https://www.iitism.ac.in/storage/notice-documents/notice_6b28f.pdf"),
+            ("PG", "https://academic.iiti.ac.in/2026/pg/2025-July-PG-PhD-Rules+Regulations Dated 21.08.2026.pdf"),
+            ("• ITEP Spot Round Admission Notice 2026-2027", "https://www.iitbbs.ac.in/index.php/itep-spot-round-admission-notice-2026-2027/"),
+            ("• Freshers Portal 2026 Now Open[B.Tech | M.Tech | M.Sc. | MS(R) | ITEP[B.Sc-B.Ed.]]",
+             "https://www.iitbbs.ac.in/index.php/freshers-portal-2026-now-openb-tech/"),
+            ("• Notice Regarding Admission into MS.R Programme Spring Session: 2026-27 [Last Date:10-Nov-2026]",
+             "https://www.iitbbs.ac.in/index.php/notice-regarding-admission-into-ms-r-programme-spring-session-2026-27/"),
+            ("PM VIDYALAXMI scheme (CANARA BANK) for the upcoming admissions for FY 2025-26",
+             "https://academics.iitp.ac.in/index.php?option=com_content&view=article&id=107&Itemid=255"),
+            ("M. Tech. by Research Ordinances and Regulations",
+             "https://academics.iitp.ac.in/images/regulation/M.Tech_by_Research_Ordinance_2020.pdf"),
+            ("Advt. for Phd Admissions (Part-Time) under Visvesvaraya Scheme in CSE Department for Sem II, AY 2026-2027",
+             "https://www.iitrpr.ac.in/api/admission-file/PhD(Part-Time)_CSE_IITRopar_Visvesvaraya-Scheme_2026-2027.pdf"),
+            ("Old Ph.D. Admission cycle", "https://iitgoa.ac.in/old-ph-d-admissions/"),
+            ("Previous Advertisements", "https://www.iitrpr.ac.in/phd-archive"),
+            ("· Undertaking letter (For candidates who are offered admission) - Format for letter of undertaking (Form-VII)",
+             "https://pgadmission.iitbhu.ac.in/static/doc/Form-VII.pdf"),
+    ):
+        assert not is_phd_notice(title, "", url), title
+
+
+def test_a_shortlist_filed_under_the_advert_row_is_an_outcome():
+    advert = "Advt. for PhD Admission for Dec, 2026 Cycle-IV, AY 2026-27 in the School of Artificial Intelligence & Data Engineering"
+    assert phd_mod.is_outcome(advert, "", "https://www.iitrpr.ac.in/api/admission-file/PhD_Cycle-4_SAIDE Provisional List.pdf")
+    assert phd_mod.is_outcome(advert, "", "https://www.iitrpr.ac.in/api/admission-file/Final Result_Web_PhD Regular_C3_AY_2026-27.pdf")
+    assert not phd_mod.is_outcome(advert, "", "https://www.iitrpr.ac.in/api/admission-file/sAIDE 2026-December PhD Admissions Brochure.docx_.pdf")
+    assert phd_mod.is_outcome("Selection list", "", "https://iitjammu.ac.in/pdf/program/phd/2026/selected/PhD Advt DiP_Selection List.pdf")
+
+
+def test_mandi_skips_other_schools_calls():
+    mandi = next(s for s in load_sources() if s.id == "phd-iit-mandi")
+    rule = pipeline.AlertRule.of(mandi)
+    def row(title, url):
+        return {"title": title, "description": "", "url": url}
+    assert not rule.matches(row("Advertisement for Ph.D. Admission in SMSS for EVEN semester AY 2026-27 (Jan- 2027).",
+                                "http://iitmandi.ac.in/pdf/admissions/Advt_PhD_SMSS_2026_27.pdf"))
+    assert not rule.matches(row("Call for Applications (Even Semester, January 2027) | Programs Offered: M.Tech. (by Research)",
+                                "http://iitmandi.ac.in/pdf/admissions/IKSMHA_advt_semester_2027.pdf"))
+    assert rule.matches(row("Round II:Call for M. Tech (by Research) / Ph.D. /Dual Degree Program (Jan-May, 2027) at School "
+                            "of Computing and Electrical Engineering", "http://iitmandi.ac.in/pdf/admissions/scee.pdf"))
+    assert rule.matches(row("Call for M. Tech (by Research) / Ph.D. / Dual Degree Program (January 2027) at Centre for "
+                            "Artificial Intelligence and Robotics", "http://iitmandi.ac.in/pdf/admissions/M.Tech_R_PhD_Admissions_CAIR.pdf"))
+
+
+def test_bhilai_round_keeps_its_url_but_its_text_names_the_new_round():
+    src = Source(id="phd-iit-bhilai", name="IIT Bhilai", kind="watch", url="https://www.iitbhilai.ac.in/",
+                 group="phd", key_by_text=True)
+    def keys(text):
+        page = f'<ul><li><a href="index.php?pid=adm_phd_new">{text}</a></li></ul>'
+        return {i.key for i in watch.parse(page, src.url, src).items}
+    old = keys("Application Portal for Admission to PhD 2026-27 W Programme")
+    assert old == keys("Application Portal for Admission to PhD 2026-27 W Programme")
+    assert old != keys("Application Portal for Admission to PhD 2027-28 M Programme")
+    plain = Source(id="x", name="x", kind="watch", url=src.url)
+    page = '<ul><li><a href="index.php?pid=adm_phd_new">Application Portal for Admission to PhD</a></li></ul>'
+    assert [i.key for i in watch.parse(page, src.url, plain).items] == ["https://www.iitbhilai.ac.in/index.php?pid=adm_phd_new"]
+
+
+def test_a_shared_homepage_keeps_job_adverts_for_the_job_source(monkeypatch, tmp_path):
+    """IIT ISM's homepage is read by its job source and by the PhD watch: the PhD watch keeps
+    only PhD notices, so a new job advert there is still new to the job source."""
+    url = "https://www.iitism.ac.in/"
+    jobs = Source(id="iit-ism-dhanbad", name="IIT ISM Dhanbad", kind="watch", url=url, state="IN",
+                  group="academic", filter_jobs=True)
+    phd_src = Source(id="phd-iit-ism", name="IIT (ISM) Dhanbad – notices (PhD only)", kind="watch", url=url,
+                     state="IN", group="phd", alert_only=True, churn_limit=100, phd_only=True)
+    monkeypatch.setattr(pipeline, "load_sources", lambda only=None, **kw: [phd_src, jobs])
+    monkeypatch.setattr(pipeline, "today_ist", lambda: TODAY)
+    opts = pipeline.RunOptions(dry_run=True, read_docs=False, build_site=False, db_path=tmp_path / "s.db")
+    new = ('<li><a href="/storage/notice-documents/advt_421.pdf">Recruitment of Junior Assistant (Advt. No. 421)</a></li>'
+           '<li><a href="/storage/notice-documents/phd_winter_2027.pdf">Admission to Ph.D. programme for Winter Semester 2027</a></li>')
+    for page in ("<li>none</li>", new):
+        monkeypatch.setattr(pipeline, "fetch_many", lambda urls, **kw: {
+            u: Response(u, True, 200, text=f"<ul>{page}</ul>") for u in urls})
+        pipeline.run(opts)
+    rows = {r["title"]: r for r in Store(tmp_path / "s.db").db.execute("SELECT * FROM items WHERE baseline=0")}
+    assert rows["Recruitment of Junior Assistant (Advt. No. 421)"]["source_id"] == "iit-ism-dhanbad"
+    phd_row = rows["Admission to Ph.D. programme for Winter Semester 2027"]
+    assert phd_row["source_id"] == "phd-iit-ism" and phd_row["tier"] == "A"

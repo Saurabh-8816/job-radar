@@ -148,6 +148,8 @@ def _ingest(ctx: _Run, s, status: str, items, doc_texts: dict | None = None):
         return
     if s.filter_jobs:
         items = [i for i in items if ctx.clf.is_job_related(f"{i.title} {i.description} {i.url}")]
+    if s.phd_only:
+        items = [i for i in items if phd.is_phd_notice(i.title, i.description, i.url)]
     if s.region_filter:
         items = [i for i in items if ctx.clf.in_region(i.title)]
     baseline = not ctx.opts.all_new and not store.is_baselined(s.id)
@@ -246,6 +248,7 @@ class AlertRule:
     track: str | None = None
     exclusive: bool = False     # alert_only: what doesn't match is stored quietly (tier C)
     phd: bool = False
+    skip: re.Pattern | None = None   # PhD pages: another unit's notice (IIT Mandi's school codes)
 
     @staticmethod
     def applies(source) -> bool:
@@ -253,8 +256,10 @@ class AlertRule:
 
     @classmethod
     def of(cls, source) -> "AlertRule":
+        skip = getattr(source, "skip_on", None)
         return cls(re.compile(source.alert_on, re.I) if source.alert_on else None, source.track,
-                   bool(getattr(source, "alert_only", False)), source.group == "phd")
+                   bool(getattr(source, "alert_only", False)), source.group == "phd",
+                   re.compile(skip) if skip else None)
 
     def search(self, text: str):
         return self.pattern.search(text) if self.pattern else None
@@ -262,7 +267,10 @@ class AlertRule:
     def matches(self, row) -> bool:
         """The title against the pattern; a PhD notice by its title, row text and file name."""
         if self.phd:
-            return phd.is_phd_notice(row["title"] or "", row["description"] or "", row["url"] or "")
+            title, desc, url = row["title"] or "", row["description"] or "", row["url"] or ""
+            if self.skip and self.skip.search(f"{title} {phd.file_words(url)} {desc[:100]}"):
+                return False
+            return phd.is_phd_notice(title, desc, url)
         return bool(self.search(row["title"] or ""))
 
 

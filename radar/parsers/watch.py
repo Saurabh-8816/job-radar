@@ -289,6 +289,10 @@ def parse(html: str, page_url: str, source) -> ParseResult:
         context = clean(row.get_text(" "))[:400] if row else text
         key_hint = (_postback_key(page_url, text, context) if postback
                     else stable_key(url, text, context, page_url))
+        if not key_hint and getattr(source, "key_by_text", False):
+            # IIT Bhilai's "Application Portal for Admission to PhD 2026-27 W Programme" keeps
+            # its URL every round; only the text names the round.
+            key_hint = f"t:{normalize_url(url)}|" + hashlib.sha1(text.encode("utf-8")).hexdigest()[:16]
         if (key_hint or url) in seen:   # one item per notice; a shared portal link can carry several
             continue
         seen.add(key_hint or url)

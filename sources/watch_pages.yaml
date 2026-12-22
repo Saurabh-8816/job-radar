@@ -4501,7 +4501,7 @@
   url: 'https://www.aicofindia.com/careers'
   render: true
   alert_on: *officer_posts
-# ---- PhD admissions: PhD in CSE at the top 8 IITs and IISc (owner's own space only, Dec 2026) ----
+# ---- PhD admissions: PhD in CSE at all 23 IITs and IISc (owner's own space only, Dec 2026) ----
 # group "phd": every link on these pages is kept, and radar/phd.py picks the PhD-CSE admission
 # notices he can act on (a new round, brochure, seats, schedule, last date / extension). Those
 # alert on Telegram ("🎓 PhD ADMISSION") and fill the 🎓 PhD admissions tab of site/me/ (new
@@ -4597,3 +4597,98 @@
   state: IN
   url: https://www.csa.iisc.ac.in/announcements/
   selector: .col-md-9      # the announcements list, not the mega-menu
+# The other 15 IITs (added 22 Dec 2026). phd_only: a page that also lists jobs (a homepage,
+# a notice board) keeps only PhD notices, so the job sources reading the same page still see
+# their adverts as new.
+- id: phd-iit-bhu
+  name: IIT (BHU) Varanasi – PG/PhD admissions
+  group: phd
+  state: IN
+  url: https://www.iitbhu.ac.in/dean/doaa/admission/pg
+  selector: main        # each round is a new "PG Admission <year> <semester>" link to the portal
+- id: phd-iit-bhu-portal
+  name: IIT (BHU) Varanasi – PG admission portal
+  group: phd
+  state: IN
+  url: https://pgadmission.iitbhu.ac.in/
+- id: phd-iit-ism
+  name: IIT (ISM) Dhanbad – notices (PhD only)
+  group: phd
+  state: IN
+  url: https://www.iitism.ac.in/
+  phd_only: true        # the homepage notice board; PhD admission is open round the year
+- id: phd-iit-indore
+  name: IIT Indore – PhD advertisements
+  group: phd
+  state: IN
+  url: https://academic.iiti.ac.in/phdadvt.php   # one advertisement PDF per department and round
+- id: phd-iit-bhubaneswar
+  name: IIT Bhubaneswar – ongoing admissions
+  group: phd
+  state: IN
+  url: https://www.iitbbs.ac.in/index.php/home/academics/admission/
+- id: phd-iit-gandhinagar
+  name: IIT Gandhinagar – PhD admissions
+  group: phd
+  state: IN
+  url: https://iitgn.ac.in/admissions/phd
+- id: phd-iit-jodhpur
+  name: IIT Jodhpur – announcements (PhD only)
+  group: phd
+  state: IN
+  url: https://www.iitj.ac.in/main/en/all-announcement
+  phd_only: true        # "PG Admissions AY 2026-27 Semester II" each semester; PhD is also rolling
+- id: phd-iit-patna
+  name: IIT Patna – PhD admissions
+  group: phd
+  state: IN
+  url: https://academics.iitp.ac.in/index.php?option=com_content&view=article&id=57&Itemid=223
+- id: phd-iit-ropar
+  name: IIT Ropar – PhD admissions
+  group: phd
+  state: IN
+  url: https://www.iitrpr.ac.in/phd
+  render: true          # a JavaScript app: the page is empty without it
+- id: phd-iit-mandi
+  name: IIT Mandi – PhD admissions
+  group: phd
+  state: IN
+  url: https://iitmandi.ac.in/phdadmissions
+  # each school posts its own call; these schools and centres aren't computing (SCEE, CAIR
+  # and CHCI are, and institute-wide calls name none)
+  skip_on: \b(SMSS|SMME|SCENE|SPS|SCS|SBB|SHSS|SoM|IKSMHA|C3DAR)\b
+- id: phd-iit-palakkad
+  name: IIT Palakkad – notifications (PhD only)
+  group: phd
+  state: IN
+  url: https://iitpkd.ac.in/notifications
+  phd_only: true        # every notification; "MS by Research & PhD Admissions - January 2027" each round
+- id: phd-iit-tirupati
+  name: IIT Tirupati – MS/PhD admissions
+  group: phd
+  state: IN
+  url: https://www.iittp.ac.in/msphd-admissions
+  render: true          # same JavaScript site as its Project_Positions page
+- id: phd-iit-bhilai
+  name: IIT Bhilai – homepage (PhD only)
+  group: phd
+  state: IN
+  url: https://www.iitbhilai.ac.in/
+  phd_only: true
+  key_by_text: true     # "Application Portal for Admission to PhD 2026-27 W Programme" keeps one URL every round
+- id: phd-iit-goa
+  name: IIT Goa – PhD admissions
+  group: phd
+  state: IN
+  url: https://iitgoa.ac.in/phd-admissions/
+- id: phd-iit-jammu
+  name: IIT Jammu – PhD admissions
+  group: phd
+  state: IN
+  url: https://iitjammu.ac.in/phd
+  render: true          # the advertisement and shortlist links appear only once its script runs
+- id: phd-iit-dharwad
+  name: IIT Dharwad – PhD admissions
+  group: phd
+  state: IN
+  url: https://www.iitdh.ac.in/phd

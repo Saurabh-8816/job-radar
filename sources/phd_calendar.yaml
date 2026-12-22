@@ -1,4 +1,4 @@
-# When PhD (CSE) application forms usually open at the top 8 IITs and IISc: two rounds a year,
+# When PhD (CSE) application forms usually open at the 23 IITs and IISc: two rounds a year,
 # one for the July/August intake and one for January (IIT Guwahati: December). Read by
 # radar/phd.py for the owner's space only: the 📅 panel on the 🎓 PhD admissions tab, and the
 # digest's heads-up 3 weeks before a window usually opens, when it opens, and a week before it
@@ -82,3 +82,125 @@
     - {intake: August (main round), month: 8, opens: "03-01", closes: "03-31", exact: false}
     - {intake: January (mid-year round), month: 1, opens: "09-01", closes: "10-05", exact: false,
        basis: "Mid-year 2026-27 notice posted in Sep 2026"}
+# ---- the other 15 IITs (22 Dec 2026). Their January 2027 rounds ran mid-Oct to mid-Nov 2026;
+# the July windows are the usual April–May until their next notice is read.
+- key: iit-bhu
+  name: IIT (BHU) Varanasi
+  portal: https://pgadmission.iitbhu.ac.in/
+  page: https://www.iitbhu.ac.in/dean/doaa/admission/pg
+  cycles:
+    - {intake: July (Odd semester), month: 7, opens: "04-15", closes: "05-15", exact: false}
+    - {intake: January (Even semester), month: 1, opens: "10-23", closes: "11-09", exact: true,
+       basis: "Even semester 2026-27: forms 23 Oct – 9 Nov 2026"}
+- key: iit-ism
+  name: IIT (ISM) Dhanbad
+  portal: https://admissions.iitism.ac.in/phd/index.php/admission
+  page: https://www.iitism.ac.in/phdadmission
+  rolling: PhD admission under Institute Assistantship is open round the year.
+  cycles: []
+- key: iit-indore
+  name: IIT Indore
+  portal: https://phdapply.iiti.ac.in/
+  page: https://academic.iiti.ac.in/phdadvt.php
+  cycles:
+    - {intake: July (Autumn semester), month: 7, opens: "05-01", closes: "05-31", exact: false,
+       basis: "Autumn 2026-27: CSE advertisement dated 8 May 2026"}
+    - {intake: January (Spring semester), month: 1, opens: "10-15", closes: "11-15", exact: false}
+- key: iit-bhubaneswar
+  name: IIT Bhubaneswar
+  portal: https://www.iitbbs.ac.in/index.php/notice-regarding-admission-into-ph-d-programme-round-the-year-advertisement/
+  page: https://www.iitbbs.ac.in/index.php/home/academics/admission/
+  rolling: "Round the year: windows 1 Feb – 30 Apr and 1 May – 31 Jul (Autumn), 1 Aug – 31 Oct and 1 Nov – 31 Jan (Spring)."
+  cycles: []
+- key: iit-gandhinagar
+  name: IIT Gandhinagar
+  portal: https://iitgn.ac.in/admissions/phd
+  page: https://iitgn.ac.in/admissions/phd
+  cycles:
+    - {intake: July (Semester I), month: 7, opens: "03-01", closes: "04-10", exact: false}
+    - {intake: January (Semester II), month: 1, opens: "09-07", closes: "10-01", exact: true,
+       basis: "Semester II 2026-27: opened 7 Sep, deadline 28 Sep extended to 1 Oct 2026"}
+- key: iit-jodhpur
+  name: IIT Jodhpur
+  portal: https://erponline.iitj.ac.in/Admission/index?admiss_ch=56
+  page: https://www.iitj.ac.in/admission-postgraduate-programs/en/Rolling-advertisement-for-Admission-to-Interdisciplinary-and-Ph.D.-Programmes?ep=f
+  note: Rolling advertisement — applications all year; each semester takes those in by its cut-off.
+  cycles:
+    - {intake: July (Semester I), month: 7, opens: "10-21", closes: "04-20", exact: true,
+       basis: "cut-off 20 April for Semester I"}
+    - {intake: January (Semester II), month: 1, opens: "04-21", closes: "10-20", exact: true,
+       basis: "cut-off 20 October for Semester II"}
+- key: iit-patna
+  name: IIT Patna
+  portal: https://academics.iitp.ac.in/index.php?option=com_content&view=article&id=57&Itemid=223
+  page: https://academics.iitp.ac.in/index.php?option=com_content&view=article&id=57&Itemid=223
+  cycles:
+    - {intake: July (Autumn semester), month: 7, opens: "04-01", closes: "05-10", exact: false}
+    - {intake: January (Spring semester), month: 1, opens: "10-22", closes: "11-18", exact: true,
+       basis: "January 2027 round: forms 22 Oct – 18 Nov 2026"}
+- key: iit-ropar
+  name: IIT Ropar
+  portal: https://www.iitrpr.ac.in/phd
+  page: https://www.iitrpr.ac.in/phd
+  note: Each department posts its own advert (AI & Data Engineering runs several cycles a year); these are the CSE dates.
+  cycles:
+    - {intake: July (Semester I), month: 7, opens: "04-01", closes: "05-10", exact: false}
+    - {intake: January (Semester II), month: 1, opens: "10-01", closes: "10-31", exact: false,
+       basis: "CSE, Jan 2027 round: last date 31 Oct 2026"}
+- key: iit-mandi
+  name: IIT Mandi
+  portal: https://iitmandi.ac.in/phdadmissions
+  page: https://iitmandi.ac.in/phdadmissions
+  note: Each school posts its own call; the CSE ones are Computing & Electrical Engg (SCEE), AI & Robotics (CAIR) and Human-Computer Interaction (CHCI).
+  cycles:
+    - {intake: July (Odd semester), month: 7, opens: "04-01", closes: "05-10", exact: false,
+       basis: "a second AI & Robotics round ran 27 Jun – 5 Jul 2026"}
+    - {intake: January (Even semester), month: 1, opens: "10-08", closes: "11-04", exact: true,
+       basis: "Jan 2027, Computing & EE: 8 Oct – 4 Nov 2026 (Round II 14–21 Dec)"}
+- key: iit-palakkad
+  name: IIT Palakkad
+  portal: https://resap.iitpkd.ac.in/
+  page: https://iitpkd.ac.in/notifications
+  cycles:
+    - {intake: July (Semester I), month: 7, opens: "04-01", closes: "05-10", exact: false}
+    - {intake: January (Semester II), month: 1, opens: "10-01", closes: "11-01", exact: false,
+       basis: "January 2027 round: deadline 1 Nov 2026"}
+- key: iit-tirupati
+  name: IIT Tirupati
+  portal: https://www.iittp.ac.in/msphd-admissions
+  page: https://www.iittp.ac.in/ph-d-admission
+  cycles:
+    - {intake: July (Semester I), month: 7, opens: "04-01", closes: "05-10", exact: false}
+    - {intake: January (Semester II), month: 1, opens: "10-15", closes: "11-15", exact: false,
+       basis: "the January 2027 cycle was open in autumn 2026"}
+- key: iit-bhilai
+  name: IIT Bhilai
+  portal: https://www.iitbhilai.ac.in/index.php?pid=phd_admission
+  page: https://www.iitbhilai.ac.in/index.php?pid=adm_phd_new
+  cycles:
+    - {intake: July (Monsoon semester), month: 7, opens: "04-01", closes: "05-10", exact: false}
+    - {intake: January (Winter semester), month: 1, opens: "10-15", closes: "11-15", exact: false,
+       basis: "2026-27-W round: last date 15 Nov 2026"}
+- key: iit-goa
+  name: IIT Goa
+  portal: https://iitgoa.ac.in/phd-admissions/
+  page: https://iitgoa.ac.in/phd-admissions/
+  cycles:
+    - {intake: July (Autumn semester), month: 7, opens: "04-01", closes: "05-10", exact: false}
+    - {intake: January (Spring semester), month: 1, opens: "10-26", closes: "11-13", exact: true,
+       basis: "Spring 2026-27: forms 26 Oct – 13 Nov 2026"}
+- key: iit-jammu
+  name: IIT Jammu
+  portal: https://saral.iitjammu.ac.in/phdapplication
+  page: https://iitjammu.ac.in/phd
+  cycles:
+    - {intake: July (Semester I), month: 7, opens: "04-01", closes: "05-10", exact: false}
+    - {intake: January (Semester II), month: 1, opens: "10-01", closes: "11-10", exact: false}
+- key: iit-dharwad
+  name: IIT Dharwad
+  portal: https://www.iitdh.ac.in/phd
+  page: https://www.iitdh.ac.in/phd
+  cycles:
+    - {intake: July (Autumn semester), month: 7, opens: "04-01", closes: "05-10", exact: false}
+    - {intake: January (Spring semester), month: 1, opens: "10-13", closes: "11-16", exact: true,
+       basis: "Spring 2026-27: applications 13 Oct – 16 Nov 2026"}

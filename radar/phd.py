@@ -73,11 +73,30 @@ _WHEN = re.compile(
 _ADMISSION = re.compile(r"\badmissions?\b", re.I)
 
 
+# What comes after you apply: shortlists, results, interview / test lists, cut-offs. Of use
+# only for a round he applied to (its sources get `track:`); otherwise stored quietly.
+_OUTCOME = re.compile(
+    r"shortlist(?!ing\s+criteria)|short.?listed|\bresults?\b|\bselected\b|selection\s+(schedule|list|process)"
+    r"|wait.?list|interview|written\s+test|call\s+letter|cut.?off|merit\s+list|status\s+of|admission\s+report"
+    r"|offer\s+(letter|list)|provisional(ly)?\s+(selected|admitted|admission\s+list)", re.I)
+# ...unless the same link is about applying: a new round, its brochure, seats, last date
+_APPLY = re.compile(
+    r"notification|advertisement|advt|brochure|apply\s+online|applications?\s+(are\s+)?(invited|open)"
+    r"|last\s+date|extension|extended|vacanc|\bseats?\b|seat\s+matrix|intake|addendum", re.I)
+
+
 def file_words(url: str, whole_path: bool = False) -> str:
     """The link's last path part as words: ".../PhD_Admission_Dec_2026.pdf" -> "PhD Admission Dec 2026 pdf"
     (or every part of the path)."""
     path = unquote(urlsplit(url or "").path).rstrip("/")
     return re.sub(r"[_\-.+/%]+", " ", path if whole_path else path.rsplit("/", 1)[-1]).strip()
+
+
+def is_outcome(title: str, description: str = "", url: str = "") -> bool:
+    """A shortlist, result or interview list rather than a round to apply to. Folders count:
+    IIT Roorkee's results are ".../Spring 2026/Result/CSED_List02.pdf"."""
+    near = f"{re.sub(r'_+', ' ', title or '')} {file_words(url, whole_path=True)} {(description or '')[:100]}"
+    return bool(_OUTCOME.search(near) and not _APPLY.search(near))
 
 
 def is_phd_notice(title: str, description: str = "", url: str = "") -> bool:

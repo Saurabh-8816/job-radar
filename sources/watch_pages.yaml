@@ -4503,9 +4503,11 @@
   alert_on: *officer_posts
 # ---- PhD admissions: PhD in CSE at the top 8 IITs and IISc (owner's own space only, Dec 2026) ----
 # group "phd": every link on these pages is kept, and radar/phd.py picks the PhD-CSE admission
-# notices (a new round, brochure, seats, shortlist, test / interview schedule, result). Those
-# alert on Telegram ("🎓 PhD ADMISSION") and fill the 🎓 PhD admissions tab of site/me/; the
-# public space leaves them out. Institute pages carry each round; the CSE department pages carry
+# notices he can act on (a new round, brochure, seats, schedule, last date / extension). Those
+# alert on Telegram ("🎓 PhD ADMISSION") and fill the 🎓 PhD admissions tab of site/me/ (new
+# ones for 45 days, or while a last date is ahead); the public space leaves them out.
+# Shortlists, results and interview lists stay quiet until he applies: then add
+# `track: <institute> PhD <round>` to that institute's entries and they alert as his application. Institute pages carry each round; the CSE department pages carry
 # the department's own shortlists, tests and results. Checked every run with the full timeout
 # (IIT Guwahati and IIT Kharagpur answer slowly; every_hours would give them one short try).
 - id: phd-iit-madras

@@ -43,8 +43,8 @@ AREA = {
 
 def _tracked() -> dict:
     """source id -> (label, title pattern) for recruitments the owner applied to."""
-    return {s.id: (s.track, re.compile(s.alert_on, re.I))
-            for s in load_sources(None, runner=None) if s.track and s.alert_on}
+    return {s.id: (s.track, re.compile(s.alert_on or ".", re.I))      # PhD pages: every notice of the round
+            for s in load_sources(None, runner=None) if s.track and (s.alert_on or s.group == "phd")}
 
 
 def _track_of(r, tracked) -> str:

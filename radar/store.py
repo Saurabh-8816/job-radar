@@ -6,7 +6,7 @@ from pathlib import Path
 
 import re
 
-from .models import Item, Source
+from .models import TRACK_PREFIX, Item, Source
 from .parsers.watch import is_portal_root
 from .textutil import normalize_url, now_ist_iso, storable
 
@@ -47,6 +47,7 @@ CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
 """
 
 DOC_TEXT_LIMIT = 8000   # keep the DB small enough to commit every run
+PHD_NEW_DAYS = 45       # PhD tab: a new notice with no last date stays this long (a round runs for weeks)
 
 
 def _days_ago(day_iso: str, n: int) -> str:
@@ -324,11 +325,15 @@ class Store:
                  -- under the source's alert_only rule); sales, admin, senior posts are left out.
                  -- PhD tab likewise: only PhD-CSE admission notices (radar/phd.py), not menus.
                  AND (s.grp NOT IN ('corporate', 'phd') OR s.grp IS NULL OR i.tier = 'A')
-                 AND ((i.baseline = 0 AND i.first_seen >= ?) OR i.deadline >= ?
-                      -- company openings and admission rounds often state no last date:
-                      -- show what's still on the page
-                      OR (s.grp IN ('corporate', 'phd') AND i.last_seen >= ?))
-               ORDER BY i.first_seen DESC""", (since_iso, today_iso, _days_ago(today_iso, 3))).fetchall()
+                 AND ((i.baseline = 0 AND i.first_seen >= ?
+                       -- PhD tab: only what's new (a round lasts weeks) or still open; the old
+                       -- shortlists and results already on the pages when watching began stay out
+                       AND (s.grp IS NOT 'phd' OR i.first_seen >= ? OR i.reasons LIKE ?))
+                      OR i.deadline >= ?
+                      -- company openings have no last date: show what's still on the careers page
+                      OR (s.grp = 'corporate' AND i.last_seen >= ?))
+               ORDER BY i.first_seen DESC""", (since_iso, _days_ago(today_iso, PHD_NEW_DAYS), f"%{TRACK_PREFIX}%",
+                                                today_iso, _days_ago(today_iso, 3))).fetchall()
 
     def source_of(self, source_id: str):
         return self.db.execute("SELECT * FROM sources WHERE id=?", (source_id,)).fetchone()

@@ -248,3 +248,78 @@ def test_institute_of_source():
     assert phd.institute_of("phd-iit-bombay-cse") == "iit-bombay"
     assert phd.institute_of("phd-iisc-csa") == "iisc"
     assert phd.institute_of("iit-bombay-careers") is None
+
+
+# ---- only what he can act on: new rounds and open windows ---------------------------
+
+def test_shortlists_and_results_count_only_for_rounds_he_applied_to():
+    for title, desc, url in (
+            ("Shortlisted Candidates for Mid-Year Research Admissions – 2024", "", "https://www.csa.iisc.ac.in/shortlisted-candidates-for-research-admissions-2024/"),
+            ("Results of 2025 Research Interviews", "", "https://www.csa.iisc.ac.in/results-of-2025-research-interviews/"),
+            ("Status of Shortlisted Candidates for Ph.D. Spring Semester 2026-2027", "", "https://acad.iitb.ac.in/phd-2026-spring-semester-written-test-interview-status"),
+            ("Application Portal", "Result for admission into the Phd programme in the Department of Computer Science and "
+             "Engineering for December 2026 has been announced.", "https://www.iitg.ac.in/admission/"),
+            ("Ph.D. Admission for Spring Semester 2026-27 – Computer Sc. & Engineering", "Computer Sc. & Engineering",
+             "https://iitr.ac.in/Academics/static/Admission/PhD/Spring%202026/Result/CSED_List02.pdf"),
+            ("Corrigendum-1", "Corrigendum-1 to the Cutoff Report for Research Programmes- PhD (Updated on 03.11.2026)",
+             "https://www.iisc.ac.in/wp-content/uploads/2026/11/Corrigendum-1-3112026.pdf"),
+    ):
+        assert phd.is_outcome(title, desc, url), title
+    for title, desc, url in (
+            ("Notification", "", "https://iitg.ac.in/acad/admission/pg_admission/Jul_2027/PhD_Admission_Jul_2027.pdf"),
+            ("Admission Brochure (Jan 2027)", "", "https://research.iitm.ac.in/documents/Admission Brochure JAN 2027_V1.pdf"),
+            ("Seat Matrix", "", "https://iitg.ac.in/acad/admission/pg_admission/Dec_2026/Seat_Matrix_Dec_2026.pdf"),
+            ("Ph.D. Admission for Autumn Semester 2026-27 – Notification regarding extension in last date for submission of online application",
+             "", "https://iitr.ac.in/Academics/static/Admission/PhD/Autumn%202026/Extension_Ph.D._A_2026.pdf"),
+            ("Academic Unit wise shortlisting criteria for Ph.D. and M.S. (R) Programmes for admission to 2nd Semester 2026-27", "",
+             "https://academics.iitd.ac.in/pg-admissions/"),
+    ):
+        assert not phd.is_outcome(title, desc, url), title
+
+
+_ROUND = '<li><a href="/acad/admission/pg_admission/Jul_2027/PhD_Admission_Jul_2027.pdf">Notification</a></li>'
+_SHORTLIST = '<li><a href="/acad/admission/pg_admission/Jul_2027/Shortlisted_PhD_Jul_2027.pdf">Shortlisted candidates for PhD July 2027</a></li>'
+
+
+def test_a_new_shortlist_stays_quiet_unless_the_round_is_tracked(monkeypatch, tmp_path):
+    stats, store = _run(monkeypatch, tmp_path, ["<li>none</li>", _ROUND + _SHORTLIST])
+    rows = {r["title"]: r for r in store.db.execute("SELECT * FROM items WHERE baseline=0")}
+    assert rows["Notification"]["tier"] == "A" and stats["alerts"] == 1
+    short = rows["Shortlisted candidates for PhD July 2027"]
+    assert short["tier"] == "C" and "haven't applied" in short["reasons"]
+
+
+def test_once_he_applies_its_shortlist_alerts_as_his_application(monkeypatch, tmp_path):
+    src = Source(id="phd-iit-guwahati", name="IIT Guwahati – PG/PhD admissions", kind="watch",
+                 url="https://iitg.ac.in/acad/admission/", state="IN", group="phd",
+                 filter_jobs=False, alert_only=True, churn_limit=100, track="IIT Guwahati PhD July 2027")
+    monkeypatch.setattr(pipeline, "load_sources", lambda only=None, **kw: [src])
+    monkeypatch.setattr(pipeline, "today_ist", lambda: TODAY)
+    opts = pipeline.RunOptions(dry_run=True, read_docs=False, build_site=False, db_path=tmp_path / "t.db")
+    for page in ("<li>none</li>", _SHORTLIST):
+        monkeypatch.setattr(pipeline, "fetch_many", lambda urls, **kw: {
+            u: Response(u, True, 200, text=f"<ul>{page}</ul>") for u in urls})
+        stats = pipeline.run(opts)
+    row = Store(tmp_path / "t.db").db.execute("SELECT * FROM items WHERE baseline=0").fetchone()
+    assert row["tier"] == "A" and "your application: IIT Guwahati PhD July 2027" in row["reasons"] and stats["alerts"] == 1
+
+
+def test_tab_leaves_out_old_notices_and_keeps_new_or_open_ones(tmp_path):
+    from radar.classify import Verdict
+    from radar.models import Item
+    store = Store(tmp_path / "s.db")
+    src = Source(id="phd-iisc-csa", name="IISc CSA", kind="watch", url="https://www.csa.iisc.ac.in/announcements/", group="phd")
+    store.sync_source(src)
+
+    def add(title, baseline, first_seen, deadline=None):
+        rid = store.insert_item(Item(source_id=src.id, title=title, url=f"https://x/{len(title)}", notice_url=src.url,
+                                     end_date=deadline), baseline=baseline)
+        store.save_verdict(rid, Verdict("new", "A", [], ["PhD admission notice"], deadline))
+        store.db.execute("UPDATE items SET first_seen=?, last_seen=? WHERE id=?", (first_seen, "2026-12-22T10:00", rid))
+    add("Shortlisted Candidates for Mid-Year Research Admissions – 2024", True, "2026-12-22T10:00")   # was on the page
+    add("Mid-year PhD admission notice 2027 (last date 30 Jan)", True, "2026-12-22T10:00", "2027-01-30")  # on the page, still open
+    add("PhD admission notice July 2027", False, "2026-12-20T10:00")                                   # new
+    add("PhD admission brochure January 2026", False, "2026-10-01T10:00")                               # new back then, gone stale
+    store.commit()
+    shown = {r["title"] for r in store.dashboard_rows("2026-08-24", "2026-12-22")}
+    assert shown == {"Mid-year PhD admission notice 2027 (last date 30 Jan)", "PhD admission notice July 2027"}

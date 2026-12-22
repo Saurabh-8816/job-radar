@@ -290,6 +290,11 @@ def _classify(store, clf, row, today, body="", body_status=None, save_doc=False,
     matched = bool(rule and rule.matches(row))
     if matched and getattr(rule, "exclusive", False) and not is_phd and _MIN_YEARS.search(row["description"] or ""):
         matched = False
+    # PhD shortlists and results matter only for a round he applied to (`track:` on its sources)
+    outcome = (matched and is_phd and not getattr(rule, "track", None)
+               and phd.is_outcome(row["title"] or "", row["description"] or "", row["url"] or ""))
+    if outcome:
+        matched = False
     if matched:
         # e.g. CTSP announcing a typing-test session: "कौशल परीक्षा" reads as an update elsewhere
         verdict.kind, verdict.tier = "new", "A"
@@ -302,8 +307,10 @@ def _classify(store, clf, row, today, body="", body_status=None, save_doc=False,
     elif rule and getattr(rule, "exclusive", False):
         # company careers pages: only fresher / junior tech roles are worth a ping
         verdict.tier = "C"
-        verdict.reasons.append("not a PhD-CSE admission notice: kept quietly" if is_phd
-                               else "not a fresher/junior tech role: kept on the dashboard only")
+        verdict.reasons.append(
+            "a shortlist / result of a round you haven't applied to: kept quietly" if outcome
+            else "not a PhD-CSE admission notice: kept quietly" if is_phd
+            else "not a fresher/junior tech role: kept on the dashboard only")
     elif verdict.tier == "B" and row["source_id"] in quiet:
         # e.g. a KV walk-in in another state: kept on the dashboard, alerted only if it's a clear match
         verdict.tier = "C"

@@ -191,6 +191,7 @@ def test_old_reference_dates_are_not_deadlines(clf):
     "WB Police Constable Online Form 2026",
     "TNPSC Group 4 Online Form 2026",
     "Kerala PSC LDC Online Form 2026",
+    "JSSC Jharkhand Constable Online Form 2026",
 ])
 def test_other_states_are_dropped(clf, title):
     assert not clf.in_region(title)
@@ -203,6 +204,8 @@ def test_other_states_are_dropped(clf, title):
     "Delhi DSSSB Sweeper, Safai Karamchari, Chowkidar Post Online Form 2026",
     "Maharashtra MPSC Group C Online Form 2026",
     "Telangana TGPSC Group 4 Online Form 2026",
+    "Andhra Pradesh APPSC Group 2 Online Form 2026",
+    "AP Grama Ward Sachivalayam Online Form 2026",
     "Railway RRB Station Master Online Form 2026",
     "UPSC Assistant Public Prosecutor and Other Post Online Form 2026",
     "Supreme Court of India Court Master Online Form 2026",

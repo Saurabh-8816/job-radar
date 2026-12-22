@@ -291,6 +291,7 @@ tier_c:
 
 # Region filter for all-India aggregators (sources with `region_filter: true`).
 # Wanted: Chhattisgarh (home domicile), MP, Odisha, Delhi, Maharashtra, Telangana,
+# Andhra Pradesh (added 22 Dec 2026; UP and Jharkhand stay out),
 # central government and all-India posts. Other states' posts usually need their
 # domicile, so a title naming one is dropped, unless it also names a central /
 # all-India body ("Assam Rifles", "Central University of Rajasthan", "NIT Patna").
@@ -320,8 +321,6 @@ region_filter:
     - re:\bkerala\b
     - re:\b(tamil\s*nadu|tnpsc|tnusrb)\b
     - cs:TN
-    - re:\b(andhra\s+pradesh|appsc|apslprb)\b
-    - cs:AP
     - re:\b(jammu|kashmir|j\s*&\s*k|jkssb|jkpsc|ladakh)\b
     - re:\b(goa|sikkim|tripura|manipur|meghalaya|mizoram|nagaland|arunachal|puducherry|pondicherry|chandigarh|andaman|lakshadweep|dadra|daman)\b
 

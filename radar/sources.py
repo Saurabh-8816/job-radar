@@ -41,7 +41,7 @@ WATCH_FILES = {
     "watch_kv.yaml": {"every_hours": 12},
 }
 # A KV walk-in far from home is only worth hearing about when it's a computer post.
-KV_HOME_STATES = {"CG", "MP", "OD", "MH", "TG", "DL"}
+KV_HOME_STATES = {"CG", "MP", "OD", "MH", "TG", "AP", "DL"}
 
 
 def _watch() -> list[Source]:

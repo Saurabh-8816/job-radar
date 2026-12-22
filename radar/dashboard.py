@@ -16,7 +16,7 @@ import shutil
 from datetime import timedelta
 from pathlib import Path
 
-from . import SITE_DIR, audience
+from . import SITE_DIR, audience, phd
 from .models import TRACK_PREFIX
 from .notify import Telegram
 from .sources import load_sources
@@ -37,6 +37,7 @@ AREA = {
     "district": "CG districts", "cg-state": "CG state", "central": "Central govt",
     "academic": "Institutes", "psu": "PSUs & banks", "state-board": "State boards",
     "aggregator": "Job portals", "kv": "Kendriya Vidyalayas", "corporate": "Corporate",
+    "phd": "PhD admissions",     # the owner's own space only
 }
 
 
@@ -95,9 +96,13 @@ def build_mine(store, out_dir: Path) -> Path:
     today = today_ist()
     tracked = _tracked()
     since = (today - timedelta(days=WINDOW_DAYS)).isoformat()
-    items = []
+    items, phd_open = [], {}
     for r in store.dashboard_rows(since, today.isoformat()):
         reasons = json.loads(r["reasons"] or "[]")
+        if r["grp"] == "phd" and r["tier"] == "A" and r["deadline"] and r["deadline"] >= today.isoformat():
+            inst = phd.institute_of(r["source_id"])     # an open notice's last date beats the usual window
+            if inst and r["deadline"] > phd_open.get(inst, ""):
+                phd_open[inst] = r["deadline"]
         items.append({
             "id": r["id"], "title": r["title"], "desc": (r["description"] or "")[:300],
             "url": r["url"], "page": r["notice_url"], "docs": json.loads(r["docs"] or "[]")[:6],
@@ -110,7 +115,8 @@ def build_mine(store, out_dir: Path) -> Path:
             # pin: only those found after tracking was switched on, pinned until the owner dismisses them
             "track": _track_of(r, tracked), "pin": any(x.startswith(TRACK_PREFIX) for x in reasons),
         })
-    data = {"updated": now_ist_iso(), "bot": bot_username(store), "health": _health(store), "items": items}
+    data = {"updated": now_ist_iso(), "bot": bot_username(store), "health": _health(store), "items": items,
+            "phd_calendar": phd.windows(today, phd_open)}
     return _write(out_dir, MINE / "index.html", data, "job-radar-me", MINE / "manifest.webmanifest")
 
 
@@ -136,6 +142,8 @@ def build_public(store, out_dir: Path) -> Path:
     tracked, now = _tracked(), today.isoformat()
     items, sources, index = [], [], {}
     for r in _unique(store.dashboard_rows(ago(WINDOW_DAYS), now)):
+        if r["grp"] == "phd":    # the owner's PhD-CSE watch, not jobs
+            continue
         seen, title, deadline = (r["first_seen"] or "")[:10], r["title"] or "", r["deadline"]
         followed = bool(_track_of(r, tracked))
         opening = r["kind"] == "new" and audience.is_opening(title, deadline, seen, now, ago(audience.NEW_FOR_DAYS))

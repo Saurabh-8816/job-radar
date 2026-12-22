@@ -16,7 +16,7 @@ from pathlib import Path
 from rapidfuzz import fuzz, process
 
 from .models import TRACK_PREFIX
-from . import DEFAULT_DB, commands, dashboard, relay, render
+from . import DEFAULT_DB, commands, dashboard, phd, relay, render
 from .classify import Classifier
 from .docs import read_item_docs
 from .fetch import fetch_many
@@ -71,7 +71,7 @@ def run(opts: RunOptions) -> Counter:
     _backfill_deadlines(store, clf, today)
     sources = load_sources(opts.only, runner=None if opts.runner == "all" else opts.runner)
     ctx.quiet = {s.id for s in sources if not s.digest}
-    ctx.alert_on = {s.id: AlertRule.of(s) for s in sources if s.alert_on}
+    ctx.alert_on = {s.id: AlertRule.of(s) for s in sources if AlertRule.applies(s)}
     sources = due(sources, store.last_runs(), now_ist())
     for s in sources:
         store.sync_source(s)
@@ -194,7 +194,7 @@ def _ingest_inbox(ctx: _Run):
             ctx.store.laptop_checked(source.id, generated or now_ist_iso())
             if not source.digest:
                 ctx.quiet.add(source.id)
-            if source.alert_on:
+            if AlertRule.applies(source):
                 ctx.alert_on[source.id] = AlertRule.of(source)
             if status == "failed":
                 ctx.store.source_failed(source.id, f"from laptop: {error or 'fetch failed'}")
@@ -240,17 +240,30 @@ _MIN_YEARS = re.compile(r"(?<![–\-\d])\b([3-9]|1\d)\s*(\+|-|–|to)?\s*\d*\s*(
 
 @dataclass
 class AlertRule:
-    """A source's alert_on pattern; `track` names the application it follows, if any."""
-    pattern: re.Pattern
+    """A source's alert_on pattern; `track` names the application it follows, if any.
+    PhD admission pages (group "phd") use radar/phd.py instead of a pattern."""
+    pattern: re.Pattern | None
     track: str | None = None
     exclusive: bool = False     # alert_only: what doesn't match is stored quietly (tier C)
+    phd: bool = False
+
+    @staticmethod
+    def applies(source) -> bool:
+        return bool(source.alert_on) or source.group == "phd"
 
     @classmethod
     def of(cls, source) -> "AlertRule":
-        return cls(re.compile(source.alert_on, re.I), source.track, bool(getattr(source, "alert_only", False)))
+        return cls(re.compile(source.alert_on, re.I) if source.alert_on else None, source.track,
+                   bool(getattr(source, "alert_only", False)), source.group == "phd")
 
     def search(self, text: str):
-        return self.pattern.search(text)
+        return self.pattern.search(text) if self.pattern else None
+
+    def matches(self, row) -> bool:
+        """The title against the pattern; a PhD notice by its title, row text and file name."""
+        if self.phd:
+            return phd.is_phd_notice(row["title"] or "", row["description"] or "", row["url"] or "")
+        return bool(self.search(row["title"] or ""))
 
 
 # A menu link to a site's careers section ("Careers", "Career at IRDAI", "Project Staff") is not an
@@ -273,19 +286,24 @@ def _classify(store, clf, row, today, body="", body_status=None, save_doc=False,
         return verdict
     # alert_only (company pages): the role must be in the title; the description only vetoes
     # postings that ask for a minimum of 3+ years (listing text can mix neighbouring roles)
-    matched = bool(rule and rule.search(row["title"]))
-    if matched and getattr(rule, "exclusive", False) and _MIN_YEARS.search(row["description"] or ""):
+    is_phd = bool(getattr(rule, "phd", False))
+    matched = bool(rule and rule.matches(row))
+    if matched and getattr(rule, "exclusive", False) and not is_phd and _MIN_YEARS.search(row["description"] or ""):
         matched = False
     if matched:
         # e.g. CTSP announcing a typing-test session: "कौशल परीक्षा" reads as an update elsewhere
         verdict.kind, verdict.tier = "new", "A"
-        verdict.reasons.append("this source's notices of this kind are always alerted")
+        if is_phd:   # the classifier calls admissions "not a job"; here that's the point
+            verdict.reasons = ["PhD admission notice (CSE or institute-wide)"]
+        else:
+            verdict.reasons.append("this source's notices of this kind are always alerted")
         if getattr(rule, "track", None):
             verdict.reasons.insert(0, f"{TRACK_PREFIX}{rule.track}")
     elif rule and getattr(rule, "exclusive", False):
         # company careers pages: only fresher / junior tech roles are worth a ping
         verdict.tier = "C"
-        verdict.reasons.append("not a fresher/junior tech role: kept on the dashboard only")
+        verdict.reasons.append("not a PhD-CSE admission notice: kept quietly" if is_phd
+                               else "not a fresher/junior tech role: kept on the dashboard only")
     elif verdict.tier == "B" and row["source_id"] in quiet:
         # e.g. a KV walk-in in another state: kept on the dashboard, alerted only if it's a clear match
         verdict.tier = "C"

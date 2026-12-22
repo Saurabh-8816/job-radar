@@ -1,0 +1,250 @@
+"""PhD admission watch (group "phd"): PhD in CSE at the top 8 IITs and IISc, for the
+owner's own space only. Titles below are real links from those pages (Dec 2026)."""
+
+import json
+import re
+
+from conftest import TODAY
+
+from radar import dashboard, pipeline
+from radar.fetch import Response
+from radar.models import Source
+from radar.notify import format_alert
+from radar.parsers import watch
+from radar.phd import file_words, is_phd_notice
+from radar.sources import load_sources
+from radar.store import Store
+
+TOP = ("iit-madras", "iit-delhi", "iit-bombay", "iit-kanpur", "iit-kharagpur", "iit-roorkee",
+       "iit-guwahati", "iit-hyderabad", "iisc")
+
+
+def test_every_top_institute_is_watched_as_a_phd_page():
+    phd = [s for s in load_sources() if s.group == "phd"]
+    for inst in TOP:
+        assert any(s.id == f"phd-{inst}" for s in phd), inst
+    for s in phd:
+        assert not s.filter_jobs and s.alert_only and s.churn_limit >= 100, s.id
+        assert s.id.startswith("phd-") and not s.every_hours   # every run, full timeout: IITG/IIT KGP are slow
+    assert next(s for s in phd if s.id == "phd-iit-roorkee").onclick_links
+
+
+def test_phd_cse_notices_alert():
+    for title, desc, url in (
+            ("Status of Result for Ph.D. Spring Semester 2026-2027", "", "https://acad.iitb.ac.in/phd-2026-2027-spring-semester-result-status"),
+            ("Status of Shortlisted Candidates for Ph.D. Spring Semester 2026-2027", "", "https://acad.iitb.ac.in/phd-2026-spring-semester-written-test-interview-status"),
+            ("Sanctioned Intake", "", "https://acad.iitb.ac.in/sites/default/files/PhD.Sanctioned.pdf"),
+            ("Notification", "", "https://iitg.ac.in/acad/admission/pg_admission/Dec_2026/PhD_Admission_Dec_2026.pdf"),
+            ("Selection Schedule", "", "https://iitg.ac.in/acad/admission/pg_admission/Dec_2026/Selection_Schedule_Dec_2026.pdf"),
+            ("Seat Matrix", "", "https://iitg.ac.in/acad/admission/pg_admission/Dec_2026/Seat_Matrix_Dec_2026.pdf"),
+            ("Application Portal", "Result for admission into the Phd programme in the Department of Computer Science "
+             "and Engineering for December 2026 has been announced.", "https://www.iitg.ac.in/admission"),
+            ("View Brochure", "Computer Science & Engineering (CSE) Rameshwar Pratap View Brochure Closed",
+             "https://iith.ac.in/assets/files/brochures/jan_2027/phd/cse-phd-brochure-january-2027.pdf"),
+            ("Shortlisted Candidates for Research Admissions – 2026", "", "https://www.csa.iisc.ac.in/shortlisted-candidates-for-research-admissions-2026/"),
+            ("Admission Brochure (Jan 2027)", "", "https://research.iitm.ac.in/documents/Admission Brochure JAN 2027_V1.pdf"),
+            ("Academic Unit wise shortlisting criteria for Ph.D. and M.S. (R) Programmes for admission to 2nd Semester 2026-27", "", "https://academics.iitd.ac.in/pg-admissions/"),
+            ("Ph.D. Admission for Spring Semester 2026-27 – Information Brochure", "", "https://iitr.ac.in/Academics/static/Admission/PhD/Spring%202026/Phd._brochure__FINAL_S26.pdf"),
+            ("Corrigendum-1 to the Mid-year Admission Notice for Ph.D. Programmes for the Academic Year 2026-27", "", "https://www.iisc.ac.in/wp-content/uploads/2026/09/CORRIGENDUM-MID-2026-revised.pdf"),
+            ("Ph.D. Admission for Spring Semester 2026-27 – Computer Sc. & Engineering", "",
+             "https://iitr.ac.in/Academics/static/Admission/PhD/Spring%202026/Result/CSED_List02.pdf"),
+            ("Ph.D. Admission for Autumn Semester 2026-27 – Mehta Family School of Data Science and Artificial Intelligence", "",
+             "https://iitr.ac.in/Academics/static/Admission/PhD/Autumn%202026/MFS.pdf"),
+            ("Ph.D. Admission for Autumn Semester 2026-27 – Notification regarding extension in last date for submission of online application", "",
+             "https://iitr.ac.in/Academics/static/Admission/PhD/Autumn%202026/Extension_Ph.D._A_2026.pdf"),
+            ("View Brochure", "Artificial Intelligence (AI) Dr. Karthik P N View Brochure Closed",
+             "https://iith.ac.in/assets/files/brochures/jan_2027/phd/ai-phd-brochure-january-2027.pdf"),
+            ("21 Nov 2026: The list of candidates shortlisted for the 1st round interview is released.", "",
+             "https://cse.iith.ac.in/assets/pdf/Phd-1st-round-2026.pdf"),
+    ):
+        assert is_phd_notice(title, desc, url), title
+
+
+def test_menus_other_programmes_and_departments_stay_quiet():
+    for title, desc, url in (
+            ("MBA Admission July 2027", "", "https://iitg.ac.in/acad/admission/pg_admission/Jul_2027/MBA_Admission_Jul_27.pdf"),
+            ("PhD Admission January 2027 (Foreign Nationals only)", "", "https://iitg.ac.in/acad/admission/pdfs/Notification_PhD_Admission_Jan_2027_FR.pdf"),
+            ("View Brochure", "Chemistry (CY) Dr. Krishna Gavvala View Brochure Closed",
+             "https://iith.ac.in/assets/files/brochures/jan_2027/phd/cy-phd-brochure-january-2027.pdf"),
+            ("List of Hostel Accomodation for PhD Programme, December 2026 in the Department of Bioscience and Bioengineering. Click Here",
+             "", "https://iitg.ac.in/acad/admission/pdfs/Hostel_Accomodation_for_PhD_BSBE.pdf"),
+            ("Post Doctoral Fellow", "", "https://www.cse.iitm.ac.in/join_us_postdoc.php"),
+            ("Hiring Announcement: Research Assistants or Pre-Doctoral Fellows at IISc!", "", "https://www.csa.iisc.ac.in/hiring-announcement/"),
+            ("Programming Test for MTech (CSE) Admissions", "", "https://www.csa.iisc.ac.in/programming-test-for-mtech-cse-admissions/"),
+            ("Disciplines", "", "https://iitg.ac.in/acad/admission/doctoral/disciplines.php/#phd"),
+            ("Ph.D. Life Cycle", "", "https://acad.iitb.ac.in/sites/default/files/Ph.D.%20Life%20Cycle%20.pdf"),
+            ("Admission FAQs", "", "https://acad.iitb.ac.in/sites/default/files/FAQ2025Ph.D.pdf"),
+            ("Application for Admission to Ph.D. Programme [Working Professionals]: Apply Online", "", "https://erp.iitkgp.ac.in/IITKGPApplications/index?admiss_ch=44"),
+            ("PhD Admission under Extensive Professional Experience Scheme – Information Brochure", "", "https://iitr.ac.in/x/EPE.pdf"),
+            ("M.Tech. and M.Des.", "", "https://www.iisc.ac.in/admissions/m-tech-m-des/"),
+            # menus: they say admission but name no notice or round
+            ("Admissions", "", "https://www.iisc.ac.in/admissions/"),
+            ("Online Admissions Portal", "", "https://admissions.iisc.ac.in/"),
+            ("Ph.D. and PG Programmes admission", "", "https://ecampus.iitd.ac.in/PGADM/"),
+            ("Contact_Details_regarding_PG_Ph.D._admissions_2026_27_Spring Semester", "", "https://acad.iitb.ac.in/x/Contact.pdf"),
+            ("Time Table for Aug – Dec 2026 Sem", "", "https://www.csa.iisc.ac.in/time-table-for-aug-dec-2026-sem/"),
+            # IIT Roorkee / IIT Hyderabad: one row per department, centre or school
+            ("Ph.D. Admission for Spring Semester 2026-27 – Centre for Space Science and Technology", "",
+             "https://iitr.ac.in/Academics/static/Admission/PhD/Spring%202026/Result/CSST_List1.pdf"),
+            ("Ph.D. Admission for Spring Semester 2026-27 – Applied Mathematics & Scientific Computing", "",
+             "https://iitr.ac.in/Academics/static/Admission/PhD/Spring%202026/Result/AMSC_List01.pdf"),
+            ("Ph.D. Admission for Spring Semester 2026-27 – Paper and Packaging Technology", "",
+             "https://iitr.ac.in/Academics/static/Admission/PhD/Spring%202026/Result/Paper_List01.pdf"),
+            ("View Brochure", "Greenko School of Sustainability (GSS) Venkata Rao Kotagiri View Brochure Closed",
+             "https://iith.ac.in/assets/files/brochures/jan_2027/phd/gss-phd-brochure-january-2027.pdf"),
+            ("View Brochure", "Engineering Science (ES) Dr. Nagarajan Ganapathy View Brochure Closed",
+             "https://iith.ac.in/assets/files/brochures/jan_2027/phd/es-phd-brochure-january-2027.pdf"),
+    ):
+        assert not is_phd_notice(title, desc, url), title
+
+
+def test_file_words():
+    assert file_words("https://x/a/PhD_Admission_Dec_2026.pdf") == "PhD Admission Dec 2026 pdf"
+    assert file_words("https://x/Admission%20Brochure%20JAN%202027_V1.pdf").startswith("Admission Brochure JAN 2027")
+
+
+def test_roorkee_onclick_rows_become_notices_named_by_their_heading():
+    page = """<div class="ui full-width-container blue-grey"><div class="ui title-bar">
+      <div class="ui sub-heading "> Ph.D. Admission for Spring Semester 2026-27 </div>
+      <div class="ui link"><a href="#" class="link-content"> </a></div></div>
+      <div class="ui bulleted-list">
+        <div class="listItem" onclick="{window.location = 'https://iitr.ac.in/Academics/static/Admission/PhD/Spring%202026/Phd._brochure__FINAL_S26.pdf'}">
+          <div class="ui intro-text "> Information Brochure </div></div>
+        <div class="listItem" onclick="{window.location = 'https://admission.iitr.ac.in/'}">
+          <div class="ui intro-text "> Apply Online / Login {Last date October 20, 2026 (11:59 p.m.)} </div></div>
+      </div></div>"""
+    src = Source(id="phd-iit-roorkee", name="IITR", kind="watch", url="https://iitr.ac.in/Academics/x.html",
+                 group="phd", onclick_links=True, sections=".full-width-container", section_title=".sub-heading")
+    items = watch.parse(page, src.url, src).items
+    titles = {i.url: i.title for i in items}
+    brochure = "https://iitr.ac.in/Academics/static/Admission/PhD/Spring%202026/Phd._brochure__FINAL_S26.pdf"
+    assert titles[brochure] == "Ph.D. Admission for Spring Semester 2026-27 – Information Brochure"
+    assert "https://admission.iitr.ac.in/" in titles
+    plain = Source(id="x", name="x", kind="watch", url=src.url)
+    assert not watch.parse(page, src.url, plain).items      # opt-in: other pages unchanged
+
+
+def _run(monkeypatch, tmp_path, pages):
+    src = Source(id="phd-iit-guwahati", name="IIT Guwahati – PG/PhD admissions", kind="watch",
+                 url="https://iitg.ac.in/acad/admission/", state="IN", group="phd",
+                 filter_jobs=False, alert_only=True, churn_limit=100)
+    monkeypatch.setattr(pipeline, "load_sources", lambda only=None, **kw: [src])
+    monkeypatch.setattr(pipeline, "today_ist", lambda: TODAY)
+    opts = pipeline.RunOptions(dry_run=True, read_docs=False, build_site=False, db_path=tmp_path / "p.db")
+    for page in pages:
+        monkeypatch.setattr(pipeline, "fetch_many", lambda urls, **kw: {
+            u: Response(u, True, 200, text=f"<ul>{page}</ul>") for u in urls})
+        stats = pipeline.run(opts)
+    return stats, Store(tmp_path / "p.db")
+
+
+def test_new_phd_round_alerts_while_mba_and_menus_stay_quiet(monkeypatch, tmp_path):
+    menu = '<li><a href="/acad/admission/doctoral/eligibility.php">Eligibility</a></li>'
+    new = ('<li><a href="/acad/admission/pg_admission/Jul_2027/PhD_Admission_Jul_2027.pdf">Notification</a></li>'
+           '<li><a href="/acad/admission/pg_admission/Jul_2027/MBA_Admission_Jul_27.pdf">MBA Admission July 2027</a></li>'
+           '<li><a href="/acad/admission/brochure-5-years.pdf">PhD admission brochure: 5 years of BS-MS accepted</a></li>')
+    stats, store = _run(monkeypatch, tmp_path, [menu, menu + new])
+    rows = {r["title"]: r for r in store.db.execute("SELECT * FROM items WHERE baseline=0")}
+    assert rows["Notification"]["tier"] == "A" and rows["Notification"]["kind"] == "new"
+    assert json.loads(rows["Notification"]["reasons"]) == ["PhD admission notice (CSE or institute-wide)"]
+    assert rows["MBA Admission July 2027"]["tier"] == "C"
+    assert rows["PhD admission brochure: 5 years of BS-MS accepted"]["tier"] == "A"   # no "3+ years" veto here
+    assert stats["alerts"] == 2
+    text = format_alert(rows["Notification"], store.source_of("phd-iit-guwahati"), TODAY)
+    assert text.startswith("🎓 <b>PhD ADMISSION</b>")
+
+
+def test_phd_notices_fill_the_owners_tab_and_stay_out_of_the_public_space(monkeypatch, tmp_path):
+    page = '<li><a href="/acad/admission/pg_admission/Jul_2027/PhD_Admission_Jul_2027.pdf">Notification</a></li>'
+    _stats, store = _run(monkeypatch, tmp_path, ["<li>none</li>", page])
+    monkeypatch.setattr(dashboard, "today_ist", lambda: TODAY)
+    monkeypatch.setattr(dashboard, "_tracked", lambda: {})
+    dashboard.build(store, tmp_path / "site")
+
+    def data(path):
+        html = path.read_text(encoding="utf-8")
+        return json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S).group(1))
+    mine = data(tmp_path / "site" / "me" / "index.html")
+    assert [(i["title"], i["area"]) for i in mine["items"]] == [("Notification", "PhD admissions")]
+    assert {w["name"] for w in mine["phd_calendar"]} >= {"IIT Bombay", "IISc Bangalore", "IIT Kharagpur"}
+    public = data(tmp_path / "site" / "index.html")
+    assert public["items"] == [] and "phd_calendar" not in public
+
+
+# ---- when the forms open (sources/phd_calendar.yaml) ----------------------------------
+
+from datetime import date  # noqa: E402
+
+from radar import digest, phd  # noqa: E402
+
+
+class _Meta(dict):
+    def get_meta(self, k):
+        return self.get(k)
+
+    def set_meta(self, k, v):
+        self[k] = v
+
+
+def test_calendar_covers_every_institute_with_two_rounds_or_rolling():
+    cal = phd.load_calendar()
+    assert {i["key"] for i in cal} == set(TOP)
+    for inst in cal:
+        assert inst.get("rolling") or len(inst["cycles"]) == 2, inst["key"]
+        for c in inst["cycles"]:
+            phd.next_window(c, date(2026, 12, 22))         # dates parse
+            assert c["month"] in (1, 7, 8, 12)
+
+
+def test_window_across_new_year_and_next_round():
+    delhi = {"intake": "July", "month": 7, "opens": "12-01", "closes": "04-30", "exact": True}
+    assert phd.next_window(delhi, date(2026, 12, 22)) == (date(2026, 12, 1), date(2027, 4, 30), date(2027, 7, 1))
+    assert phd.next_window(delhi, date(2027, 2, 1))[1] == date(2027, 4, 30)          # still that window
+    bombay = {"intake": "January", "month": 1, "opens": "09-16", "closes": "10-17", "exact": True}
+    assert phd.next_window(bombay, date(2026, 12, 22)) == (date(2027, 9, 16), date(2027, 10, 17), date(2028, 1, 1))
+
+
+def test_panel_lists_open_windows_first_and_prefers_a_notice_deadline():
+    rows = phd.windows(date(2026, 12, 22), {"iit-delhi": "2027-01-31"})
+    assert rows[0]["name"] == "IIT Delhi" and rows[0]["status"] == "open"
+    assert rows[0]["notice_deadline"] == "2027-01-31" and rows[0]["intake"] == "July 2027 intake"
+    assert rows[-1]["status"] == "rolling" and rows[-1]["name"] == "IIT Kharagpur"
+    upcoming = [r for r in rows if r["status"] == "upcoming"]
+    assert [r["opens"] for r in upcoming] == sorted(r["opens"] for r in upcoming)
+    assert next(r for r in rows if r["name"] == "IIT Bombay")["window"] == "25 Mar 2027 – 10 Apr 2027"
+    assert next(r for r in rows if r["name"] == "IIT Kanpur")["window"].startswith("around ")
+
+
+def test_heads_up_three_weeks_before_on_opening_and_before_closing_once_each():
+    cal = [{"key": "iit-bombay", "name": "IIT Bombay", "portal": "https://acad.iitb.ac.in/admissions/research",
+            "cycles": [{"intake": "July (Autumn semester)", "month": 7, "opens": "03-25", "closes": "04-10", "exact": True}]}]
+    meta = _Meta()
+    said = {d: phd.heads_up(meta, d, cal) for d in (date(2027, 3, 1), date(2027, 3, 4), date(2027, 3, 5),
+                                                   date(2027, 3, 25), date(2027, 3, 26), date(2027, 4, 4), date(2027, 4, 5))}
+    assert said[date(2027, 3, 1)] == []                                   # 24 days out: too early
+    assert "forms usually open 25 Mar 2027 (in 21 days)" in said[date(2027, 3, 4)][0]
+    assert said[date(2027, 3, 5)] == [] and said[date(2027, 3, 26)] == [] and said[date(2027, 4, 5)] == []
+    assert "usually open now" in said[date(2027, 3, 25)][0]
+    assert "usually closes 10 Apr 2027 (in 6 days)" in said[date(2027, 4, 4)][0]
+
+
+def test_first_digest_mid_window_sends_only_the_latest_stage():
+    cal = [{"key": "iisc", "name": "IISc", "cycles": [
+        {"intake": "August", "month": 8, "opens": "03-01", "closes": "03-31", "exact": False}]}]
+    meta = _Meta()
+    lines = phd.heads_up(meta, date(2027, 3, 27), cal)
+    assert len(lines) == 1 and "usually closes around 31 Mar 2027" in lines[0]
+    assert phd.heads_up(meta, date(2027, 3, 28), cal) == []
+
+
+def test_digest_carries_the_windows(tmp_path):
+    store = Store(tmp_path / "d.db")
+    text, _ = digest.build(store, date(2026, 12, 22))
+    assert "PhD application windows" in text and "IIT Delhi" in text
+    assert "PhD application windows" not in digest.build(store, date(2026, 12, 22))[0]   # once
+
+
+def test_institute_of_source():
+    assert phd.institute_of("phd-iit-bombay-cse") == "iit-bombay"
+    assert phd.institute_of("phd-iisc-csa") == "iisc"
+    assert phd.institute_of("iit-bombay-careers") is None

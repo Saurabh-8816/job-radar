@@ -4501,3 +4501,97 @@
   url: 'https://www.aicofindia.com/careers'
   render: true
   alert_on: *officer_posts
+# ---- PhD admissions: PhD in CSE at the top 8 IITs and IISc (owner's own space only, Dec 2026) ----
+# group "phd": every link on these pages is kept, and radar/phd.py picks the PhD-CSE admission
+# notices (a new round, brochure, seats, shortlist, test / interview schedule, result). Those
+# alert on Telegram ("🎓 PhD ADMISSION") and fill the 🎓 PhD admissions tab of site/me/; the
+# public space leaves them out. Institute pages carry each round; the CSE department pages carry
+# the department's own shortlists, tests and results. Checked every run with the full timeout
+# (IIT Guwahati and IIT Kharagpur answer slowly; every_hours would give them one short try).
+- id: phd-iit-madras
+  name: IIT Madras – MS/PhD admissions (research portal)
+  group: phd
+  state: IN
+  url: https://research.iitm.ac.in/
+  render: true          # a JavaScript app: the brochure and vacancy PDFs appear only once it runs
+- id: phd-iit-madras-cse
+  name: IIT Madras CSE – MS/PhD admissions
+  group: phd
+  state: IN
+  url: https://www.cse.iitm.ac.in/admissions.php
+- id: phd-iit-delhi
+  name: IIT Delhi – PG/PhD admissions
+  group: phd
+  state: IN
+  url: https://home.iitd.ac.in/pg-admissions.php
+  selector: .main-content   # the page's 200+ menu links churn
+- id: phd-iit-delhi-academics
+  name: IIT Delhi – PG/PhD admissions (academics section)
+  group: phd
+  state: IN
+  url: https://academics.iitd.ac.in/pg-admissions/
+  selector: '#content'
+- id: phd-iit-bombay
+  name: IIT Bombay – PhD admissions
+  group: phd
+  state: IN
+  url: https://acad.iitb.ac.in/admissions/research
+  selector: main
+- id: phd-iit-bombay-cse
+  name: IIT Bombay CSE – PG/PhD admissions
+  group: phd
+  state: IN
+  url: https://www.cse.iitb.ac.in/admissions/pg
+  render: true          # a JavaScript app (Next.js)
+- id: phd-iit-kanpur
+  name: IIT Kanpur – PG/PhD admissions
+  group: phd
+  state: IN
+  url: https://iitk.ac.in/doaa/pgadmission/
+- id: phd-iit-kanpur-cse
+  name: IIT Kanpur CSE – current admission cycle
+  group: phd
+  state: IN
+  url: https://www.cse.iitk.ac.in/users/admissions/curcycle/
+- id: phd-iit-kharagpur
+  name: IIT Kharagpur – Rolling PhD admission
+  group: phd
+  state: IN
+  url: https://www.iitkgp.ac.in/rolling-phd-admission
+  selector: .col-lg-9
+- id: phd-iit-roorkee
+  name: IIT Roorkee – PhD admissions
+  group: phd
+  state: IN
+  url: https://iitr.ac.in/Academics/Admission%20To%20Doctoral%20Programmes.html
+  onclick_links: true   # its rows open their PDFs with onclick, no <a> links
+  sections: .full-width-container
+  section_title: .sub-heading   # "Ph.D. Admission for Spring Semester 2026-27"; the rows say only "Information Brochure"
+- id: phd-iit-guwahati
+  name: IIT Guwahati – PG/PhD admissions
+  group: phd
+  state: IN
+  url: https://iitg.ac.in/acad/admission/
+- id: phd-iit-hyderabad
+  name: IIT Hyderabad – PhD admissions
+  group: phd
+  state: IN
+  url: https://iith.ac.in/phdadmissions/
+  selector: main
+- id: phd-iit-hyderabad-cse
+  name: IIT Hyderabad CSE – PhD admissions
+  group: phd
+  state: IN
+  url: https://cse.iith.ac.in/admissions/phd.html
+  selector: '#main'
+- id: phd-iisc
+  name: IISc – Admissions (PhD / M.Tech Research)
+  group: phd
+  state: IN
+  url: https://www.iisc.ac.in/admissions/
+- id: phd-iisc-csa
+  name: IISc CSA (Computer Science & Automation) – Announcements
+  group: phd
+  state: IN
+  url: https://www.csa.iisc.ac.in/announcements/
+  selector: .col-md-9      # the announcements list, not the mega-menu

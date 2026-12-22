@@ -235,6 +235,15 @@ def _section_headings(soup, sections, title_css=None):
 
 
 _NEW_TAG = re.compile(r"\s*\bnew\b\s*$", re.I)   # IIIT Pune: "<h3>Advertisement… <span>NEW</span></h3>"
+_ONCLICK_URL = re.compile(r"""(?:window\.)?location(?:\.href)?\s*=\s*['"]([^'"]+)['"]""")
+
+
+def _onclick_to_links(soup):
+    """IIT Roorkee lists its notices as <div class="listItem" onclick="{window.location =
+    'https://…/brochure.pdf'}"> rows with no <a> at all: each becomes a link."""
+    for tag in soup.find_all(onclick=_ONCLICK_URL):
+        if tag.name != "a" and not tag.find("a", href=True):
+            tag.name, tag["href"] = "a", _ONCLICK_URL.search(tag["onclick"]).group(1).strip()
 
 
 def _section_of(a, headings) -> tuple[str, object]:
@@ -250,6 +259,8 @@ def parse(html: str, page_url: str, source) -> ParseResult:
     for tag in soup.select(".badge"):
         if len(tag.get_text(strip=True)) <= 10:
             tag.decompose()
+    if getattr(source, "onclick_links", False):
+        _onclick_to_links(soup)
     headings = _section_headings(soup, getattr(source, "sections", None), getattr(source, "section_title", None))
     # Relative links resolve against <base href> on sources that opt in (TIFR: "/maincampus/").
     # Opt-in, because honouring it everywhere would change other sites' link URLs (= item keys).

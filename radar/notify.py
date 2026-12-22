@@ -135,8 +135,10 @@ def format_alert(row, source, today: date | None = None) -> str:
     i = row["id"]
     tracked = [r[len(TRACK_PREFIX):] for r in json.loads(row["reasons"] or "[]")
                if r.startswith(TRACK_PREFIX)]
+    phd = source is not None and source["grp"] == "phd"
     lines = [
         *[f"📌 <b>YOUR APPLICATION – {html.escape(t)}</b>" for t in tracked[:1]],
+        "🎓 <b>PhD ADMISSION</b>" if phd else "",
         f"<b>{title}</b>",
         html.escape(where(source)),
         f"⏳ {deadline_phrase(row['deadline'], today)}",

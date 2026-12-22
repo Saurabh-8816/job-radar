@@ -1,0 +1,84 @@
+# When PhD (CSE) application forms usually open at the top 8 IITs and IISc: two rounds a year,
+# one for the July/August intake and one for January (IIT Guwahati: December). Read by
+# radar/phd.py for the owner's space only: the 📅 panel on the 🎓 PhD admissions tab, and the
+# digest's heads-up 3 weeks before a window usually opens, when it opens, and a week before it
+# usually closes. The exact dates of each round still come from the notice itself (instant alert).
+#
+# opens / closes: MM-DD. A window may run across New Year (IIT Delhi: Dec–Apr).
+# exact: true  = the dates of the latest round, read from the institute's own notice;
+#        false = the usual time of year, not yet confirmed: the panel says "around".
+# Update a cycle when its new round is posted (the alert's notice has the dates).
+- key: iit-madras
+  name: IIT Madras
+  portal: https://research.iitm.ac.in/
+  page: https://www.cse.iitm.ac.in/admissions.php
+  note: Some departments also run an "Anytime Admissions Mode".
+  cycles:
+    - {intake: July (Jul–Dec semester), month: 7, opens: "03-01", closes: "04-10", exact: false}
+    - {intake: January (Jan–May semester), month: 1, opens: "09-20", closes: "10-30", exact: false,
+       basis: "Jan 2027 round closed 30 Oct 2026"}
+- key: iit-delhi
+  name: IIT Delhi
+  portal: https://ecampus.iitd.ac.in/PGADM/
+  page: https://academics.iitd.ac.in/pg-admissions/
+  cycles:
+    - {intake: July (Semester I), month: 7, opens: "12-01", closes: "04-30", exact: true,
+       basis: "July 2027: window 1 Dec 2026 – 31 Jan 2027, second window 1 Feb – 30 Apr 2027"}
+    - {intake: January (Semester II), month: 1, opens: "09-15", closes: "10-29", exact: false,
+       basis: "Jan 2027 round: last date 29 Oct 2026"}
+- key: iit-bombay
+  name: IIT Bombay
+  portal: https://acad.iitb.ac.in/admissions/research
+  page: https://www.cse.iitb.ac.in/admissions/pg
+  cycles:
+    - {intake: July (Autumn semester), month: 7, opens: "03-25", closes: "04-10", exact: true,
+       basis: "2026 round: advert 20 Mar, forms 25 Mar – 10 Apr"}
+    - {intake: January (Spring semester), month: 1, opens: "09-16", closes: "10-17", exact: true,
+       basis: "2026-27 round: advert 4 Sep, forms 16 Sep – 17 Oct"}
+- key: iit-kanpur
+  name: IIT Kanpur
+  portal: https://iitk.ac.in/doaa/pgadmission/
+  page: https://www.cse.iitk.ac.in/users/admissions/curcycle/
+  cycles:
+    - {intake: July (Semester I), month: 7, opens: "03-01", closes: "04-10", exact: false}
+    - {intake: January (Semester II), month: 1, opens: "10-16", closes: "11-03", exact: true,
+       basis: "2026-27-II round: portal 16 Oct – 3 Nov 2026"}
+- key: iit-kharagpur
+  name: IIT Kharagpur
+  portal: https://www.iitkgp.ac.in/rolling-phd-admission
+  page: https://www.iitkgp.ac.in/rolling-phd-admission
+  rolling: Rolling PhD admission – apply any time of the year through the ERP links.
+  cycles: []
+- key: iit-roorkee
+  name: IIT Roorkee
+  portal: https://admission.iitr.ac.in/
+  page: https://iitr.ac.in/Academics/Admission%20To%20Doctoral%20Programmes.html
+  note: A rolling advertisement is also live (apply online).
+  cycles:
+    - {intake: July (Autumn semester), month: 7, opens: "03-01", closes: "04-15", exact: false}
+    - {intake: January (Spring semester), month: 1, opens: "09-15", closes: "10-20", exact: false,
+       basis: "Spring 2026-27 round: last date 20 Oct 2026"}
+- key: iit-guwahati
+  name: IIT Guwahati
+  portal: https://www.iitg.ac.in/admission/
+  page: https://iitg.ac.in/acad/admission/
+  cycles:
+    - {intake: July session, month: 7, opens: "03-01", closes: "04-10", exact: false}
+    - {intake: December session, month: 12, opens: "10-08", closes: "10-31", exact: false,
+       basis: "Dec 2026 session: admissions began 8 Oct 2026"}
+- key: iit-hyderabad
+  name: IIT Hyderabad
+  portal: https://iith.ac.in/phdadmissions/
+  page: https://cse.iith.ac.in/admissions/phd.html
+  cycles:
+    - {intake: July, month: 7, opens: "03-01", closes: "04-10", exact: false}
+    - {intake: January, month: 1, opens: "10-10", closes: "11-10", exact: false,
+       basis: "Jan 2027 round closed 10 Nov 2026"}
+- key: iisc
+  name: IISc Bangalore
+  portal: https://admissions.iisc.ac.in/
+  page: https://www.csa.iisc.ac.in/announcements/
+  cycles:
+    - {intake: August (main round), month: 8, opens: "03-01", closes: "03-31", exact: false}
+    - {intake: January (mid-year round), month: 1, opens: "09-01", closes: "10-05", exact: false,
+       basis: "Mid-year 2026-27 notice posted in Sep 2026"}

@@ -57,19 +57,23 @@ def _watch() -> list[Source]:
 def _watch_source(w: dict) -> Source:
     state = w.get("state", "IN")
     digest = w.get("digest", not (w.get("group") == "kv" and state not in KV_HOME_STATES))
+    # PhD admission pages: every link is kept (the job filter would drop "admission"), only
+    # radar/phd.py's PhD-CSE notices alert, and a new round may add a brochure per department.
+    phd = w.get("group") == "phd"
     return Source(
         id=w.get("id") or _slug(w["name"]), name=w["name"], kind=w.get("kind", "watch"), url=w["url"],
         state=state, district=w.get("district"), group=w.get("group", "central"),
-        category="careers", filter_jobs=w.get("filter_jobs", True),
+        category="careers", filter_jobs=w.get("filter_jobs", not phd),
         selector=w.get("selector"), sections=w.get("sections"), enabled=w.get("enabled", True),
         section_title=w.get("section_title"), lead_titles=w.get("lead_titles", False),
-        runner=w.get("runner", "cloud"), churn_limit=w.get("churn_limit", 25),
+        runner=w.get("runner", "cloud"), churn_limit=w.get("churn_limit", 100 if phd else 25),
         region_filter=w.get("region_filter", False), render=w.get("render", False),
         render_wait=w.get("render_wait"),
         every_hours=w.get("every_hours", 0), digest=digest, alert_on=w.get("alert_on"),
         use_base=w.get("use_base", False), postback=w.get("postback", False),
+        onclick_links=w.get("onclick_links", False),
         url_filter=w.get("url_filter"), track=w.get("track"),
-        alert_only=w.get("alert_only", False), location_filter=w.get("location_filter"),
+        alert_only=w.get("alert_only", phd), location_filter=w.get("location_filter"),
         table_deadline=w.get("table_deadline", True),
     )
 

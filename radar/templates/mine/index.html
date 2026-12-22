@@ -162,6 +162,16 @@ details .docs a { color: var(--accent); }
 .act.icon:last-child { margin-left: auto; }
 .id { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
 .empty { text-align: center; color: var(--muted); padding: 40px 12px; }
+.cal { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }
+.cal h2 { font-size: 16px; margin: 0 0 4px; }
+.cal-note { font-size: 12.5px; color: var(--muted); margin: 0 0 6px; }
+.cal-row { border-top: 1px solid var(--line); padding: 9px 0; }
+.cal-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.cal-intake { font-size: 13px; color: var(--muted); }
+.cal-when { font-size: 13.5px; margin-top: 3px; }
+.cal-basis { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.cal-links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; font-size: 13px; }
+.cal-links a { color: var(--accent); }
 .more { width: 100%; margin-top: 10px; justify-content: center; }
 
 /* sources page */
@@ -271,7 +281,8 @@ addEventListener("pagehide", () => store.set("last-visit", DATA.updated));
 // ---- views -----------------------------------------------------------------
 const open = (i) => i.deadline === null || daysLeft(i.deadline) >= 0;
 const live = (i) => statusOf(i) !== "hidden";
-const govt = (i) => i.area !== "Corporate";   // company openings live in their own tab
+const PHD = "PhD admissions";
+const govt = (i) => i.area !== "Corporate" && i.area !== PHD;   // company openings and PhD admissions have their own tabs
 const VIEWS = [
   {id: "mine", label: "📌 My applications", test: (i) => !!i.track, sort: "new", allClosed: true,
    empty: "Nothing yet. Every notice about a recruitment you applied to (admit card, exam date, answer key, result) lands here and on Telegram instantly."},
@@ -283,6 +294,8 @@ const VIEWS = [
    empty: "Nothing here. These are posts that might fit: any-graduate jobs, unclear fields, unreadable adverts."},
   {id: "updates", label: "Updates", test: (i) => i.kind === "update" && i.tier !== "C" && live(i) && govt(i), sort: "new",
    empty: "No results, merit lists or date changes."},
+  {id: "phd", label: "🎓 PhD admissions", test: (i) => i.area === PHD && i.tier === "A" && live(i), sort: "new", allClosed: true,
+   empty: "No PhD-CSE admission notices right now. New rounds, shortlists and results at the top IITs and IISc arrive on Telegram the moment they're posted."},
   {id: "corporate", label: "🏢 Corporate", test: (i) => i.area === "Corporate" && live(i), sort: "fresher",
    empty: "No openings at the Raipur IT companies right now. Fresher / junior roles also come on Telegram."},
   {id: "saved", label: "Saved", test: (i) => ["starred", "applied"].includes(statusOf(i)), sort: "deadline", allClosed: true,
@@ -374,7 +387,7 @@ function card(i) {
       ${deadlineChip(i)}
       ${isNew(i) ? `<span class="chip new">New</span>` : ""}
       ${i.track ? `<span class="chip trk">📌 Your application · ${esc(i.track)}</span>` : ""}
-      ${i.tier === "A" && !i.track ? `<span class="chip tA">${i.area === "Corporate" ? "Fresher / junior" : "Match"}</span>` : ""}
+      ${i.tier === "A" && !i.track ? `<span class="chip tA">${i.area === "Corporate" ? "Fresher / junior" : i.area === PHD ? "PhD admission" : "Match"}</span>` : ""}
       ${i.kind === "update" ? `<span class="chip upd">Update</span>` : ""}
       ${s === "applied" ? `<span class="chip st">Applied</span>` : ""}
     </div>
@@ -436,6 +449,31 @@ function rows(view) {
       });
   return out;
 }
+// When PhD forms open: each institute's next usual window (sources/phd_calendar.yaml),
+// or the last date of an open notice on this tab. Built with the page, so it is as of `updated`.
+function phdCalendar() {
+  const cal = DATA.phd_calendar || [];
+  if (!cal.length) return "";
+  const day = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", {day: "numeric", month: "short", year: "numeric"});
+  const chip = (w) => {
+    if (w.status === "rolling") return `<span class="chip tA">Rolling · apply any time</span>`;
+    if (w.notice_deadline) return `<span class="chip tA">Open now · last date ${esc(day(w.notice_deadline))}</span>`;
+    if (w.status === "open") return `<span class="chip tA">Usually open now · ${w.days} days left</span>`;
+    return `<span class="chip${w.days <= 21 ? " new" : ""}">Opens in ${w.days} day${w.days === 1 ? "" : "s"}</span>`;
+  };
+  const link = (href, label) => href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${label}</a>` : "";
+  return `<section class="cal" aria-label="When PhD forms open">
+    <h2>📅 When PhD-CSE forms open</h2>
+    <p class="cal-note">Usual windows from past rounds ("around" = not yet confirmed). The exact dates come on Telegram with each notice, and the 8 PM digest reminds you 3 weeks before a window opens, when it opens and a week before it closes.</p>
+    ${cal.map((w) => `<div class="cal-row">
+      <div class="cal-head"><b>${esc(w.name)}</b><span class="cal-intake">${esc(w.intake)}</span>${chip(w)}</div>
+      <div class="cal-when">${esc(w.window)}${w.basis ? ` <span class="cal-basis">(${esc(w.basis)})</span>` : ""}</div>
+      ${w.other ? `<div class="cal-basis">Next round: ${esc(w.other)}</div>` : ""}
+      ${w.note ? `<div class="cal-basis">${esc(w.note)}</div>` : ""}
+      <div class="cal-links">${link(w.portal, "Apply portal")}${w.page && w.page !== w.portal ? link(w.page, "CSE / admission page") : ""}</div>
+    </div>`).join("")}
+  </section>`;
+}
 function render() {
   renderTabs();
   const view = VIEWS.find((v) => v.id === state.view);
@@ -448,10 +486,11 @@ function render() {
   const fresh = lastVisit ? list.filter(isNew).length : 0;
   $("banner").hidden = !fresh;
   $("banner").innerHTML = fresh ? `<span><b>${fresh} new</b> since your last visit</span>` : "";
-  $("count").textContent = list.length ? `${list.length} ${list.length === 1 ? "job" : "jobs"}` : "";
-  $("list").innerHTML = list.length
+  const noun = view.id === "phd" ? "notice" : "job";
+  $("count").textContent = list.length ? `${list.length} ${noun}${list.length === 1 ? "" : "s"}` : "";
+  $("list").innerHTML = (view.id === "phd" ? phdCalendar() : "") + (list.length
     ? list.slice(0, state.shown).map(card).join("") + (list.length > state.shown ? `<button class="btn more" id="more">Show ${Math.min(60, list.length - state.shown)} more</button>` : "")
-    : `<div class="empty">${esc(view.empty)}${activeFilters() || $("q").value ? "<br>Try clearing the search or filters." : ""}</div>`;
+    : `<div class="empty">${esc(view.empty)}${activeFilters() || $("q").value ? "<br>Try clearing the search or filters." : ""}</div>`);
   const more = $("more");
   if (more) more.onclick = () => { state.shown += 60; render(); };
 }

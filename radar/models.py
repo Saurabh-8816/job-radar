@@ -17,7 +17,7 @@ class Source:
     url: str
     state: str = "CG"
     district: str | None = None
-    group: str = ""              # cg-district, cg-state, central, academic, psu, state-board
+    group: str = ""              # cg-district, cg-state, central, academic, psu, state-board; "phd": PhD admission pages (radar/phd.py)
     category: str = "recruitment"
     filter_jobs: bool = False    # keep only rows/links that look job-related
     selector: str | None = None  # watch pages: CSS scope to ignore menus
@@ -38,6 +38,7 @@ class Source:
     location_filter: str | None = None  # job boards (breezy): keep only positions whose location matches
     use_base: bool = False       # watch pages: resolve links against the page's <base href> (TIFR)
     postback: bool = False       # watch pages: keep javascript:__doPostBack advert links (ASP.NET, PNB)
+    onclick_links: bool = False  # watch pages: rows that open their file with onclick="window.location = '…'" (IIT Roorkee)
     table_deadline: bool = True  # watch pages: False when the table's "End Date" isn't the last date to apply (SIDBI)
     url_filter: str | None = None  # sitemaps: keep only URLs matching this regex (CENJOWS /vacancies/)
 

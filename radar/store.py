@@ -321,11 +321,13 @@ class Store:
                FROM items i JOIN sources s ON s.id = i.source_id
                WHERE i.dup_of IS NULL
                  -- Corporate tab: only IT roles a CS/IT fresher or junior can apply for (tier A
-                 -- under the source's alert_only rule); sales, admin, senior posts are left out
-                 AND (s.grp IS NOT 'corporate' OR i.tier = 'A')
+                 -- under the source's alert_only rule); sales, admin, senior posts are left out.
+                 -- PhD tab likewise: only PhD-CSE admission notices (radar/phd.py), not menus.
+                 AND (s.grp NOT IN ('corporate', 'phd') OR s.grp IS NULL OR i.tier = 'A')
                  AND ((i.baseline = 0 AND i.first_seen >= ?) OR i.deadline >= ?
-                      -- company openings have no last date: show what's still on the careers page
-                      OR (s.grp = 'corporate' AND i.last_seen >= ?))
+                      -- company openings and admission rounds often state no last date:
+                      -- show what's still on the page
+                      OR (s.grp IN ('corporate', 'phd') AND i.last_seen >= ?))
                ORDER BY i.first_seen DESC""", (since_iso, today_iso, _days_ago(today_iso, 3))).fetchall()
 
     def source_of(self, source_id: str):

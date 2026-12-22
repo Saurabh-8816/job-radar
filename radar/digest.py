@@ -3,7 +3,7 @@
 from collections import defaultdict
 from datetime import date, timedelta
 
-from . import commands
+from . import commands, phd
 from .notify import Telegram, format_line
 from .sources import load_sources
 from .store import Store
@@ -74,6 +74,9 @@ def build(store: Store, today=None) -> tuple[str, list[int]]:
     lines = [f"<b>Job Radar digest · {today.strftime('%a %d %b %Y')}</b>"]
     lines += _section("⭐ Starred, closing soon", reminders, store, today)
     lines += _section("⏳ Closing within 3 days", [r for r in closing if r not in reminders], store, today)
+    windows = phd.heads_up(store, today)    # usual PhD-CSE application windows (sources/phd_calendar.yaml)
+    if windows:
+        lines += ["\n<b>🎓 PhD application windows</b>", *windows]
     for area, items in by_area.items():
         lines += _section(f"Worth a look: {area}", items, store, today)
     lines += _section("Updates on existing drives (lists, results, schedules)", updates, store, today, cap=15)

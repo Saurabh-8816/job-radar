@@ -8,6 +8,7 @@ PARSERS = {"s3waas": s3waas.parse, "watch": watch.parse, "servicesetu": services
            "linkedin_jobs": linkedin_jobs.parse,
            "rrb_updates": rrb_updates.parse,
            "iitd_projects": institute_feeds.iitd, "iith_jobs": institute_feeds.iith,
+           "nitd_announcements": institute_feeds.nitd, "kgp_faculty": institute_feeds.kgp_faculty,
            "upsc_adverts": govt_feeds.upsc, "navodaya": govt_feeds.navodaya,
            "wapcos_careers": govt_feeds.wapcos}
 

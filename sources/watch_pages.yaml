@@ -2456,6 +2456,102 @@
   state: IN
   url: 'https://nerist.ac.in/recruitment-notification/project-temporary-staff/'
 # ---- (end of that crawl)
+# ---- Faculty / teaching recruitment pages (23 Dec 2026 audit: at these IITs, NITs and IIITs the
+# radar watched only staff, project or home pages, so a faculty advert could slip past)
+- id: iit-kharagpur-faculty
+  name: IIT Kharagpur – Faculty openings
+  kind: kgp_faculty
+  group: academic
+  state: IN
+  url: https://erp.iitkgp.ac.in/Jobs/auth/facapps.htm
+  render: true
+  render_wait: '#advt_tab tbody tr td'   # the table fills from a POST-only JSON feed
+  filter_jobs: false                     # every row is a faculty post
+- id: iit-madras-faculty-portal
+  name: IIT Madras – Faculty recruitment portal (rolling advertisement)
+  group: academic
+  state: IN
+  url: https://facapp.iitm.ac.in/
+- id: iit-guwahati-faculty
+  name: IIT Guwahati – Faculty positions
+  group: academic
+  state: IN
+  url: https://iitg.ac.in/iitg_page_details.php?page=61/fac_rec
+- id: iit-ropar-faculty
+  name: IIT Ropar – Faculty positions
+  group: academic
+  state: IN
+  url: https://www.iitrpr.ac.in/faculty-positions
+  render: true          # same JavaScript site as its staff-positions page
+- id: iit-gandhinagar-faculty
+  name: IIT Gandhinagar – Faculty rolling recruitment
+  group: academic
+  state: IN
+  url: https://iitgn.ac.in/careers/faculty-rolling
+- id: iit-palakkad-faculty-portal
+  name: IIT Palakkad – Faculty recruitment portal
+  group: academic
+  state: IN
+  url: https://facap.iitpkd.ac.in/indian-institute-technology-palakkad
+- id: iit-tirupati-faculty
+  name: IIT Tirupati – Faculty recruitment
+  group: academic
+  state: IN
+  url: https://www.iittp.ac.in/facultyrecruitment
+  render: true          # same JavaScript site as its Project_Positions page
+- id: iit-ism-faculty
+  name: IIT (ISM) Dhanbad – Faculty positions
+  group: academic
+  state: IN
+  url: https://www.iitism.ac.in/faculty-positions
+- id: iit-jammu-faculty
+  name: IIT Jammu – Faculty search-cum-selection
+  group: academic
+  state: IN
+  url: https://www.iitjammu.ac.in/faculty-search-cum-selection
+  render: true          # the advertisement links appear only once its script runs
+- id: iit-dharwad-faculty
+  name: IIT Dharwad – Faculty recruitment
+  group: academic
+  state: IN
+  url: https://www.iitdh.ac.in/faculty-recruitment
+- id: nit-delhi-recruitment
+  name: NIT Delhi – Recruitment announcements (faculty, guest faculty, project)
+  kind: nitd_announcements
+  group: academic
+  state: IN
+  url: https://media.nitdelhi.ac.in/api/announcements?isArchived=false&limit=10000
+  note: JSON feed behind the Recruitment tab on nitdelhi.ac.in (the tab has no page of its own)
+- id: nit-goa-faculty
+  name: NIT Goa – Faculty recruitment
+  group: academic
+  state: IN
+  url: https://www.nitgoa.ac.in/faculty_recruitment.html
+- id: nit-patna-regular-teaching
+  name: NIT Patna – Regular teaching (faculty)
+  group: academic
+  state: IN
+  url: https://www.nitp.ac.in/Others/recruitment/positions?category=REGULAR%20TEACHING
+  render: true   # positions are loaded by JavaScript
+  selector: main
+- id: nit-patna-temporary-faculty
+  name: NIT Patna – Contractual / temporary faculty
+  group: academic
+  state: IN
+  url: https://www.nitp.ac.in/Others/recruitment/positions?category=CONTRACTUAL%20%2F%20TEMPORARY%20FACULTY
+  render: true   # positions are loaded by JavaScript
+  selector: main
+- id: nit-srinagar-advertisements
+  name: NIT Srinagar – Advertisement list (faculty and staff)
+  group: academic
+  state: IN
+  url: https://nitsri.ac.in/Pages/Jobs.aspx
+- id: nit-srinagar-temporary-faculty
+  name: NIT Srinagar – Contractual / temporary faculty
+  group: academic
+  state: IN
+  url: https://nitsri.ac.in/Pages/DisplayPages.aspx?page=cacoe
+# ---- (end of the faculty audit)
 - id: nit-durgapur-nt-portal
   name: NIT Durgapur – Non-teaching recruitment portal
   group: academic
@@ -3688,6 +3784,8 @@
   state: MH
   url: 'https://www.iiitn.ac.in/recruitments'
   render: true
+  selector: main
+  sections: main div.border-l-4   # one card per advert; its links only say "Notification"
 - id: iiit-trichy-news
   name: IIIT Tiruchirappalli – News (walk-ins)
   group: academic

@@ -1,4 +1,4 @@
-"""IIT Delhi IRD and IIT Hyderabad careers portal JSON feeds."""
+"""IIT Delhi IRD, IIT Hyderabad careers portal and NIT Delhi announcement JSON feeds."""
 
 import json
 from datetime import date
@@ -31,6 +31,40 @@ def test_iith_contract_jobs():
     assert result.texts[item.key] == ("B.Tech / MCA", "read") and "MCA" not in item.description
     assert feeds.iith("<html>", src.url, src).status == "unrecognized"
 
+
+
+def test_nitd_keeps_only_recruitment_announcements():
+    doc = {"documentTitle": "Advt. No. 13/2026", "documentURL": "/uploads/announcements/Recruitment/13_2026 Advt@nitdelhi1.pdf",
+           "externalLink": None}
+    data = {"success": True, "data": [
+        {"_id": "a1", "announcementType": "Recruitment", "isArchived": False,
+         "announcementTitle": "Advt. No. 13/2026 – Engagement of Assistant Professor(s) (Purely on Temporary Basis)",
+         "websiteReleaseDate": "2026-10-17T18:30:00.000Z", "relatedDocuments": [doc]},
+        {"_id": "t1", "announcementType": "Tenders", "isArchived": False, "announcementTitle": "Supply of chairs",
+         "websiteReleaseDate": "2026-10-17T18:30:00.000Z", "relatedDocuments": []}]}
+    src = Source(id="n", name="n", kind="nitd_announcements",
+                 url="https://media.nitdelhi.ac.in/api/announcements?isArchived=false&limit=10000")
+    item, = feeds.nitd(json.dumps(data), src.url, src).items
+    assert item.key == "nitd:a1" and item.start_date == "2026-10-18"
+    assert item.url == "https://media.nitdelhi.ac.in/uploads/announcements/Recruitment/13_2026%20Advt@nitdelhi1.pdf"
+    assert item.notice_url == "https://nitdelhi.ac.in/" and "Assistant Professor" in item.title
+    assert feeds.nitd("<html>", src.url, src).status == "unrecognized"
+
+
+def test_kgp_faculty_rows_still_open(monkeypatch):
+    monkeypatch.setattr(feeds, "today_ist", lambda: date(2026, 12, 23))
+    row = ('<tr><td>{0}</td><td>{1}</td><td>{2}</td><td>{3}</td><td>{4}</td>'
+           '<td><a class="advtbtn" href="javascript:void(0)"></a></td></tr>')
+    html = ('<table id="advt_tab"><tbody>'
+            + row.format(1, "[R/18/2026] Advertisement for the position of Professor of Practice", "Professor of Practice",
+                         "07-12-2026", "08-02-2027")
+            + row.format(2, "[R/02/2026] Special Recruitment Drive for Faculty Positions", "Professor", "01-01-2026", "28-02-2026")
+            + "</tbody></table>")
+    src = Source(id="k", name="k", kind="kgp_faculty", url="https://erp.iitkgp.ac.in/Jobs/auth/facapps.htm")
+    item, = feeds.kgp_faculty(html, src.url, src).items
+    assert item.title.endswith("– Professor of Practice") and item.end_date == "2027-02-08"
+    assert item.start_date == "2026-12-07" and item.key == "kgp-fac:[R/18/2026] Advertisement for the position of Professor of Practice|Professor of Practice"
+    assert feeds.kgp_faculty("<html></html>", src.url, src).status == "unrecognized"
 
 def test_link_pasted_inside_href_keeps_each_advert():
     from radar.parsers import watch

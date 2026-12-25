@@ -949,7 +949,7 @@
   group: central
   state: IN
 - name: Central Bank of India
-  home: https://www.centralbankofindia.co.in/
+  home: https://www.centralbank.bank.in/
   group: central
   state: IN
 - name: Central Board of Direct Taxes (CBDT)

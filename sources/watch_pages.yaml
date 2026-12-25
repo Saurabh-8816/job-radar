@@ -871,6 +871,22 @@
   url: https://opportunities.rbi.org.in/jobs.php
   job_links: 0
   note: careers page found via usual address
+- id: rebit
+  name: ReBIT (Reserve Bank Information Technology, RBI's IT subsidiary)
+  kind: job_titles  # each opening is a clickable card with no link, titled by an <h3>
+  group: central
+  state: IN
+  url: https://www.rebit.org.in/careers
+  render: true      # Angular app: the openings are filled in by JavaScript
+  selector: h3.job-title
+  filter_jobs: false
+  note: hires IT / cyber-security staff for RBI; added 25 Dec 2026
+- id: idrbt
+  name: IDRBT Hyderabad (RBI's banking-technology institute)
+  group: central
+  state: TG
+  url: https://www.idrbt.ac.in/careers/
+  note: research, faculty and IT posts; added 25 Dec 2026
 - id: nabard
   name: NABARD
   group: central

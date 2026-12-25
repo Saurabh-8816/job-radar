@@ -799,9 +799,13 @@
   name: Bank of India
   group: central
   state: IN
-  url: https://bankofindia.bank.in/
+  url: https://bankofindia.bank.in/career
   job_links: 0
-  note: unreachable at discovery (HTTP 403); homepage watched
+  enabled: false
+  note: >-
+    the whole site sits behind a Cloudflare "are you human" check that refuses every automated
+    visit, from GitHub and the laptop alike (25 Dec 2026); never read once in 180 runs. Check its
+    careers page by hand; IBPS-run drives still reach the app through the IBPS sources
 - id: bank-of-maharashtra
   name: Bank of Maharashtra
   group: central
@@ -1559,8 +1563,9 @@
   name: Central Bank of India
   group: central
   state: IN
-  url: https://www.centralbankofindia.co.in/en/recruitments
+  url: https://www.centralbank.bank.in/en/recruitments
   job_links: 19
+  note: moved to the .bank.in domain; old centralbankofindia.co.in stopped answering 1 Dec 2026
 - id: central-board-of-direct-taxes-cbdt
   name: Central Board of Direct Taxes (CBDT)
   group: central

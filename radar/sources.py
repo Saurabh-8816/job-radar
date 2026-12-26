@@ -75,7 +75,7 @@ def _watch_source(w: dict) -> Source:
         phd_only=w.get("phd_only", False), skip_on=w.get("skip_on"),
         url_filter=w.get("url_filter"), track=w.get("track"),
         alert_only=w.get("alert_only", phd), location_filter=w.get("location_filter"),
-        table_deadline=w.get("table_deadline", True),
+        table_deadline=w.get("table_deadline", True), row_titles=w.get("row_titles", False),
     )
 
 

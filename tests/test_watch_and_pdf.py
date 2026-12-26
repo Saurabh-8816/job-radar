@@ -356,3 +356,19 @@ def test_buttons_named_by_the_line_above_them():
     titles = [i.title for i in watch.parse(page, src.url, src).items]
     assert titles == ["Advertisement No. HBL/HR/AD/2026-27/06 Dated 01-12-2026 – Advertisement",
                       "Advertisement No. HBL/HR/AD/2026-27/06 Dated 01-12-2026 – General Instruction"]
+
+
+def test_row_titles_name_the_posts_not_just_the_advert_number():
+    from radar.models import Source
+    from radar.parsers import watch as watch_parser
+    html = ('<table class="slate-table-block"><tr><th>Advt No.</th><th>Postname</th><th>Due Date</th></tr>'
+            '<tr><td><a href="/en/career/advt-2026-02">Advt-2026-02</a></td>'
+            '<td><ul><li>Administrative Officer-D</li><li>Engineer Trainee (IT)</li></ul></td>'
+            '<td>January 31, 2027</td></tr></table>')
+    src = Source(id="cam", name="c", kind="watch", url="https://www.math.tifrbng.res.in/en/career",
+                 selector="table.slate-table-block", row_titles=True)
+    item, = watch_parser.parse(html, src.url, src).items
+    assert item.title.startswith("Advt-2026-02") and "Engineer Trainee (IT)" in item.title
+    assert item.url == "https://www.math.tifrbng.res.in/en/career/advt-2026-02"
+    plain = Source(id="cam", name="c", kind="watch", url=src.url, selector="table.slate-table-block")
+    assert watch_parser.parse(html, src.url, plain).items[0].title == "Advt-2026-02"

@@ -903,6 +903,28 @@
   url: https://recruitment.tifrh.res.in/
   selector: table.gov-advt-table   # one row per post, with its closing date; skips the login menu
   note: staff and project posts (Scientific Officer IT, clerks, engineers); www.tifrh.res.in/careers only links here; added 26 Dec 2026
+- id: tifr-ncra-pune
+  name: TIFR – NCRA Pune (incl. GMRT and RAC Ooty) – Non-academic Jobs
+  group: central
+  state: MH
+  url: https://www.ncra.tifr.res.in/jobs/non-academic
+  selector: '#current, #archived'   # the advert tabs; skips the menus and the forms tab
+  note: one link per advert (e.g. "2026/08 Recruitment of various Regular posts"); added 26 Dec 2026
+- id: tifr-cam-bangalore
+  name: TIFR – Centre for Applicable Mathematics (CAM) Bangalore – Career
+  group: central
+  state: KA
+  url: https://www.math.tifrbng.res.in/en/career
+  selector: table.slate-table-block   # the non-academic adverts table
+  row_titles: true
+  note: non-academic adverts table (Advt-2026-02 has Engineer Trainee (IT), opens 2 Jan 2027); added 26 Dec 2026
+- id: tifr-icts-bangalore
+  name: TIFR – ICTS Bangalore – Non-academic Positions
+  group: central
+  state: KA
+  url: https://www.icts.res.in/opportunities/non-academic
+  selector: '#block-system-main'
+  note: added 26 Dec 2026. NCBS Bangalore (the other TIFR centre) can't be watched - its site is behind an anti-bot challenge
 - id: nabard
   name: NABARD
   group: central

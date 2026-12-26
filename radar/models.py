@@ -43,6 +43,7 @@ class Source:
     phd_only: bool = False       # PhD pages that also list jobs (homepages): keep only PhD notices, so the
                                  # job sources on the same page still see their adverts as new
     skip_on: str | None = None   # PhD pages: other units' notices, by code (IIT Mandi's "SMSS", "IKSMHA")
+    row_titles: bool = False     # watch pages: the link names only the advert ("Advt-2026-02"); its table row, listing the posts, is the title (TIFR-CAM)
     table_deadline: bool = True  # watch pages: False when the table's "End Date" isn't the last date to apply (SIDBI)
     url_filter: str | None = None  # sitemaps: keep only URLs matching this regex (CENJOWS /vacancies/)
 

@@ -297,6 +297,8 @@ def parse(html: str, page_url: str, source) -> ParseResult:
             continue
         seen.add(key_hint or url)
         title = text if (len(text) >= 12 and not _says_nothing(text)) else (context or text)
+        if getattr(source, "row_titles", False) and row is not None and row.name == "tr" and context:
+            title = context   # TIFR-CAM: "Advt-2026-02" alone; the row names the posts and the due date
         if postback and _says_nothing(text):
             lead = _lead_text(a)
             if lead:   # PNB: "<p>RECRUITMENT OF LOCAL BANK OFFICERS…</p> <div><a>DETAILED ADVERTISEMENT</a>…</div>"

@@ -6,6 +6,9 @@
   /api/public/media?media_type_id=7 ("Recruitment"); on the page they all link to "#".
 - WAPCOS (https://www.wapcos.co.in/english/career/): one box per advert. Read link by link,
   every notice was named after a file ("CV FORMAT PDF 152.2 KB") with no date.
+- NIRDPR Hyderabad (http://career.nirdpr.in/): the page is a shell; its "Current Openings"
+  come from POST Service.aspx/getActivePositions. In a browser the http address gets
+  upgraded to https, which the host doesn't serve, so the feed is asked for directly.
 """
 
 import json
@@ -13,6 +16,7 @@ import re
 
 from bs4 import BeautifulSoup
 
+from ..fetch import post_json
 from ..models import Item, ParseResult
 from ..textutil import clean, join_url, parse_date
 
@@ -131,4 +135,44 @@ def wapcos(html: str, page_url: str, source) -> ParseResult:
                 notice_url=page_url, start_date=None, end_date=closing,
                 key_hint=f"wapcos-doc:{doc.group(1) if doc else url}",
             ))
+    return ParseResult("ok" if items else "empty", items)
+
+
+def nirdpr(html: str, page_url: str, source, post=post_json) -> ParseResult:
+    """One notice per advert in the portal's open-positions feed ({"d": {"A": open posts,
+    "B": closed adverts}}), named after every post in it; the advert PDF is its link and the
+    posts' qualification, minimum experience and age limits go in the description."""
+    if "getActivePositions" not in html:
+        return ParseResult("unrecognized", [])
+    r = post(join_url(page_url, "Service.aspx/getActivePositions"), {})
+    if not r.ok:
+        raise RuntimeError(f"openings feed: {r.error}")
+    try:
+        posts = (json.loads(r.text).get("d") or {}).get("A") or []
+    except (ValueError, AttributeError):
+        return ParseResult("unrecognized", [])
+    adverts: dict[str, list] = {}
+    for p in posts:
+        if p.get("advNo"):
+            adverts.setdefault(str(p["advNo"]), []).append(p)
+    items = []
+    for number, group in adverts.items():
+        first = group[0]
+        names = list(dict.fromkeys(clean(p.get("NAME_OF_THE_POST") or "") for p in group))
+        lines = []
+        for p in group:
+            years = p.get("minEssExp")
+            need = "none (freshers can apply)" if years in (0, "0") else (f"at least {years} years" if years else "see advert")
+            lines.append(f"{clean(p.get('NAME_OF_THE_POST') or '')}: {p.get('Qualification') or 'see advert'}; "
+                         f"experience {need}; age {p.get('Age') or 'see advert'}")
+        if first.get("Center"):
+            lines.insert(0, f"Centre: {first['Center']}")
+        lines.append(f"Apply online: {page_url}")
+        items.append(Item(
+            source_id=source.id, title=f"NIRDPR Hyderabad Advt. {number}: {', '.join(names)}"[:300],
+            url=join_url(page_url, first["Download"]) if first.get("Download") else page_url,
+            notice_url=page_url, description="\n".join(lines),
+            start_date=parse_date(first.get("DoC") or ""), end_date=parse_date(first.get("CLOSING_DATE") or ""),
+            key_hint="nirdpr-advt:" + re.sub(r"[^0-9a-z]+", "-", number.lower()).strip("-"),
+        ))
     return ParseResult("ok" if items else "empty", items)

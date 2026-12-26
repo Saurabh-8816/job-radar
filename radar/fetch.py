@@ -153,6 +153,20 @@ def get(url: str, *, timeout: float = 20, retries: int = 1,
                     elapsed=time.monotonic() - start)
 
 
+def post_json(url: str, payload, *, timeout: float = 20) -> Response:
+    """One JSON POST (ASP.NET page methods such as NIRDPR's Service.aspx/getActivePositions)."""
+    start = time.monotonic()
+    try:
+        r = _session().post(url, json=payload, timeout=(min(10, timeout), timeout))
+    except requests.RequestException as e:
+        return Response(url, False, error=e.__class__.__name__, elapsed=time.monotonic() - start)
+    if r.status_code >= 400:
+        return Response(url, False, r.status_code, error=f"HTTP {r.status_code}",
+                        elapsed=time.monotonic() - start)
+    return Response(url, True, r.status_code, text=r.text, content_type=r.headers.get("Content-Type", ""),
+                    elapsed=time.monotonic() - start)
+
+
 # Hosts that rate-limit bursts (LinkedIn answers HTTP 429 when ~20 searches land at once):
 # their URLs are fetched one after another, this many seconds apart, while the rest run in parallel.
 POLITE = {"www.linkedin.com": 4.0, "linkedin.com": 4.0}

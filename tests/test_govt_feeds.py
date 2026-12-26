@@ -66,3 +66,30 @@ def test_wapcos_one_notice_per_advert_named_after_the_post():
     assert director.url == "https://rep.wapcos.co.in/careers/Advt.No. - 39/2026/"   # no files: the apply page
     assert feeds.wapcos('<div class="career-portal">No advertisements</div>', src.url, src).status == "empty"
     assert feeds.wapcos("<p>Maintenance</p>", src.url, src).status == "unrecognized"
+
+
+def test_nirdpr_one_notice_per_advert_from_the_feed():
+    from radar.fetch import Response
+    posts = [{"advNo": "31/2026", "Center": "CGARD", "NAME_OF_THE_POST": "Project Scientist B – Web Applications",
+              "Qualification": "Graduation/Post Graduation", "Age": "0-35 Yrs", "minEssExp": 0, "DoC": "17/12/2026",
+              "CLOSING_DATE": "01/01/2027", "Download": "Uploads/RAdvertisment/RAdv_31_2026.pdf"},
+             {"advNo": "31/2026", "Center": "CGARD", "NAME_OF_THE_POST": "Project Scientist C – Web Applications",
+              "Qualification": "Graduation/Post Graduation", "Age": "0-40 Yrs", "minEssExp": 3, "DoC": "17/12/2026",
+              "CLOSING_DATE": "01/01/2027", "Download": "Uploads/RAdvertisment/RAdv_31_2026.pdf"}]
+    asked = []
+
+    def post(url, payload):
+        asked.append(url)
+        return Response(url, True, 200, text=json.dumps({"d": {"A": posts, "B": []}}))
+
+    src = Source(id="nirdpr-careers", name="n", kind="nirdpr_ors", url="http://career.nirdpr.in/")
+    shell = '<script>$.ajax({url: "Service.aspx/getActivePositions"})</script>'
+    item, = feeds.nirdpr(shell, src.url, src, post=post).items
+    assert asked == ["http://career.nirdpr.in/Service.aspx/getActivePositions"]
+    assert item.title.startswith("NIRDPR Hyderabad Advt. 31/2026: Project Scientist B – Web Applications, Project Scientist C")
+    assert item.url == "http://career.nirdpr.in/Uploads/RAdvertisment/RAdv_31_2026.pdf"
+    assert item.end_date == "2027-01-01" and item.key == "nirdpr-advt:31-2026"
+    assert "freshers can apply" in item.description and "at least 3 years" in item.description
+    empty = lambda url, payload: Response(url, True, 200, text='{"d": {"A": [], "B": []}}')
+    assert feeds.nirdpr(shell, src.url, src, post=empty).status == "empty"
+    assert feeds.nirdpr("<p>maintenance</p>", src.url, src, post=post).status == "unrecognized"

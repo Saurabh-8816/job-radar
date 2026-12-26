@@ -887,6 +887,22 @@
   state: TG
   url: https://www.idrbt.ac.in/careers/
   note: research, faculty and IT posts; added 25 Dec 2026
+- id: nirdpr-careers
+  name: NIRDPR Hyderabad – Recruitment Portal (National Institute of Rural Development & Panchayati Raj)
+  kind: nirdpr_ors  # "Current Openings" come from a JSON feed; a browser would switch to https, which 404s
+  group: central
+  state: TG
+  url: http://career.nirdpr.in/   # no https on this host
+  note: >-
+    Ministry of Rural Development institute; contract posts incl. IT (Advt 31/2026: Project Scientist B/C
+    web, mobile, networks, deployed at NRSC). Its old jobvacancies.aspx list stopped in 2023; added 26 Dec 2026
+- id: tifr-hyderabad-staff
+  name: TIFR Hyderabad – Staff Recruitment Portal
+  group: central
+  state: TG
+  url: https://recruitment.tifrh.res.in/
+  selector: table.gov-advt-table   # one row per post, with its closing date; skips the login menu
+  note: staff and project posts (Scientific Officer IT, clerks, engineers); www.tifrh.res.in/careers only links here; added 26 Dec 2026
 - id: nabard
   name: NABARD
   group: central

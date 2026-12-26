@@ -76,3 +76,17 @@ def test_corporate_tab_shows_only_fresher_junior_it_roles(tmp_path):
     today = TODAY.isoformat()
     shown = [r["title"] for r in store.dashboard_rows(today, today)]
     assert shown == ["Python Developer"]
+
+
+def test_job_title_cards_open_their_data_link_and_carry_the_deadline():
+    from radar.models import Source
+    from radar.parsers import job_titles
+    html = ('<div class="dp-dfg-items"><article class="dp-dfg-item" data-link="https://digitalpsychiatry.in/job/prs-1/">'
+            '<div><h2 class="entry-title">Advertisement for the post of Project Research Scientist-I (BTech/MTech)</h2></div>'
+            '<div><p><span>| Submission Deadline: </span><span>December 26, 2026</span></p>'
+            '<p><span>| Salary: </span><span>72,800/- per month</span></p></div></article></div>')
+    src = Source(id="dp", name="d", kind="job_titles", url="https://digitalpsychiatry.in/jobs/",
+                 selector="article.dp-dfg-item h2.entry-title")
+    item, = job_titles.parse(html, src.url, src).items
+    assert item.url == "https://digitalpsychiatry.in/job/prs-1/"
+    assert item.end_date == "2026-12-26" and item.notice_url == src.url

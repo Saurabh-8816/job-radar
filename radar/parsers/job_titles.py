@@ -5,6 +5,8 @@ Java Developer" as an <h3> with an "Apply" mailto or a generic form below it, so
 nothing for the link watcher to key on. Each heading that names a role becomes an item,
 keyed by its text; the paragraph under it (experience, skills) is the description.
 A source's `selector` picks the heading elements when the default (h2-h5) is too broad.
+A card that opens its own page from a data-link attribute (AIIMS Digital Psychiatry) links
+the item there, and a "Deadline: <date>" in its text becomes the last date.
 """
 
 import re
@@ -12,9 +14,10 @@ import re
 from bs4 import BeautifulSoup
 
 from ..models import Item, ParseResult
-from ..textutil import clean
+from ..textutil import clean, join_url, parse_date
 
 DEFAULT = "h2, h3, h4, h5"
+_DEADLINE = re.compile(r"(?i)(?:deadline|last date)[^:]{0,20}:\s*([^|·]{6,40})")
 ROLE = re.compile(r"(?i)\b(developer|engineer|analyst|intern(ship)?|trainee|programmer|tester|qa|designer|"
                   r"executive|associate|scientist|architect|administrator|consultant|specialist|"
                   r"devops|full[\s-]?stack|front[\s-]?end|back[\s-]?end|support|operator|lead|manager)\b")
@@ -48,6 +51,12 @@ def parse(html: str, page_url: str, source) -> ParseResult:
         if norm in seen:
             continue
         seen.add(norm)
-        items.append(Item(source_id=source.id, title=title, url=page_url, notice_url=page_url,
-                          description=_details(head), key_hint=f"role:{source.id}:{norm}"))
+        card = head.find_parent(attrs={"data-link": True})
+        details = _details(head)
+        due = _DEADLINE.search(details)
+        items.append(Item(source_id=source.id, title=title,
+                          url=join_url(page_url, card["data-link"]) if card is not None else page_url,
+                          notice_url=page_url, description=details,
+                          end_date=parse_date(due.group(1)) if due else None,
+                          key_hint=f"role:{source.id}:{norm}"))
     return ParseResult("ok" if items else "empty", items)

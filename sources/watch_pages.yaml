@@ -154,6 +154,15 @@
   state: CG
   url: https://www.iiitnr.ac.in/employment-data
   job_links: 16
+- id: aiims-delhi-digital-psychiatry
+  name: AIIMS Delhi – Digital Psychiatry (project research posts)
+  kind: job_titles   # each opening is a card that opens its page from a data-link, not a link
+  group: academic
+  state: DL
+  url: https://digitalpsychiatry.in/jobs/
+  selector: article.dp-dfg-item h2.entry-title
+  filter_jobs: false
+  note: ICMR/DBT-funded project posts (Project Research Scientist, software/AI roles); BCA/MCA listed; added 26 Dec 2026
 - id: aiims-raipur
   name: AIIMS Raipur
   group: academic
